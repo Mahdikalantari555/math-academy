@@ -1,0 +1,6 @@
+{
+  "name": "آکادمی استودیو — دوره تعاملی توسعه وب‌اپ مدرن و PWA",
+  "description": "دوره تعاملی جامع آموزش معماری React 19، Vite، Tailwind CSS v4، TypeScript، ذخیره‌سازی LocalStorage، تبدیل به اپلیکیشن موبایل (PWA) و انتشار روی GitHub Pages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
