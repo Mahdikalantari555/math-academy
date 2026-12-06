@@ -13,7 +13,6 @@ import { MATH_LESSONS } from '../data/mathLessons';
 import { MATH_STAGES } from '../data/mathRoadmap';
 import { MathCourseStats, MathProgressState } from '../types/course';
 import { getStageProgressSummary } from '../utils/mathEngine';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface ProgressDashboardProps {
   progress: MathProgressState;
@@ -78,7 +77,6 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
             {progress.theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             <span>{progress.theme === 'dark' ? 'تم روشن' : 'تم تاریک'}</span>
           </button>
-          <PWAInstallButton compact />
         </div>
       </div>
 
@@ -88,9 +86,15 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
             پیشرفت در ۱۱ مرحله نقشه راه و زمان‌بندی واقع‌بینانه
           </h2>
-          <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            <span className="font-mono">{stats.completedMinutes} / {stats.totalMinutes}</span> دقیقه مطالعه
-          </span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+            <span>
+              اثبات‌های ساخته‌شده: <strong className="text-slate-900 dark:text-slate-100">{progress.completedProofIds.length}/{MATH_LESSONS.length}</strong>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>
+              <span className="font-mono">{stats.completedMinutes} / {stats.totalMinutes}</span> دقیقه مطالعه
+            </span>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

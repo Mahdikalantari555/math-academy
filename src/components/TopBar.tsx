@@ -14,7 +14,7 @@ interface TopBarProps {
 const NAV_ITEMS: { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'overview', label: 'نقشه راه دوره', icon: Compass },
   { id: 'lesson', label: 'استودیوی درس', icon: BookOpen },
-  { id: 'lab', label: 'آزمایشگاه ریاضی', icon: FlaskConical },
+  { id: 'lab', label: 'آزمایشگاه شبیه‌سازی', icon: FlaskConical },
   { id: 'srs', label: 'مرور فاصله‌دار', icon: Repeat },
   { id: 'progress', label: 'کارنامه و برنامه', icon: Trophy },
 ];
@@ -40,7 +40,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <Layers className="w-5 h-5" />
           </span>
           <span className="font-bold text-base tracking-tight whitespace-nowrap">
-            آکادمی ریاضیات
+            آکادمی ریاضیات فیزیک
           </span>
         </button>
 

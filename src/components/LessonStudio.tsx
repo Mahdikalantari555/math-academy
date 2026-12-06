@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -12,17 +12,28 @@ import {
   FlaskConical,
   HelpCircle,
   Layers,
+  Lightbulb,
   ListChecks,
   Menu,
   Network,
   NotebookPen,
+  Puzzle,
+  RotateCcw,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import { MATH_LESSONS } from '../data/mathLessons';
 import { MATH_STAGES } from '../data/mathRoadmap';
 import { MathLabTab, MathLesson, MathProgressState } from '../types/course';
-import { evaluateLessonMastery, MASTERY_THRESHOLD_PERCENT } from '../utils/mathEngine';
+import {
+  createShuffledProofIndices,
+  evaluateLessonMastery,
+  evaluateProofConstruction,
+  getBeginnerStepRole,
+  MASTERY_THRESHOLD_PERCENT,
+  ProofConstructionEvaluation,
+  stripLeadingProofNumber,
+} from '../utils/mathEngine';
 
 interface LessonStudioProps {
   lesson: MathLesson;
@@ -32,6 +43,7 @@ interface LessonStudioProps {
   onToggleExerciseDone: (lessonId: string, exerciseId: string) => void;
   onSelectQuizOption: (questionId: string, optionIndex: number) => void;
   onSubmitMasteryCheck: (lesson: MathLesson) => void;
+  onCompleteProof: (lessonId: string) => void;
   onUpdateNote: (lessonId: string, note: string) => void;
   onOpenLab: (tab?: MathLabTab) => void;
   onOpenSRS: () => void;
@@ -45,6 +57,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
   onToggleExerciseDone,
   onSelectQuizOption,
   onSubmitMasteryCheck,
+  onCompleteProof,
   onUpdateNote,
   onOpenLab,
   onOpenSRS,
@@ -55,6 +68,17 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
   const [showChallengeApproach, setShowChallengeApproach] = useState(false);
   const [showSrsAnswer, setShowSrsAnswer] = useState(false);
   const [quizEvaluatedFor, setQuizEvaluatedFor] = useState<Record<string, boolean>>({});
+  const [proofMode, setProofMode] = useState<'guided' | 'builder'>('guided');
+  const [revealedProofSteps, setRevealedProofSteps] = useState<Record<string, number>>({});
+  const [builtOrderByLesson, setBuiltOrderByLesson] = useState<Record<string, number[]>>({});
+  const [proofEvalByLesson, setProofEvalByLesson] = useState<
+    Record<string, ProofConstructionEvaluation | null>
+  >({});
+
+  const shuffledProofIndices = useMemo(
+    () => createShuffledProofIndices(lesson.proof.proofSteps.length, lesson.id),
+    [lesson.id, lesson.proof.proofSteps.length],
+  );
 
   const currentStage = MATH_STAGES.find((s) => s.id === lesson.stageId);
   const lessonIndex = MATH_LESSONS.findIndex((l) => l.id === lesson.id);
@@ -63,10 +87,76 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
     lessonIndex >= 0 && lessonIndex < MATH_LESSONS.length - 1 ? MATH_LESSONS[lessonIndex + 1] : null;
 
   const isCompleted = progress.completedLessonIds.includes(lesson.id);
+  const isProofCompleted = progress.completedProofIds.includes(lesson.id);
   const isBookmarked = progress.bookmarkedLessonIds.includes(lesson.id);
   const doneExercises = progress.completedExerciseIds[lesson.id] ?? [];
   const masteryEval = evaluateLessonMastery(lesson, progress.quizAnswers);
   const isQuizEvaluated = Boolean(quizEvaluatedFor[lesson.id]) || isCompleted;
+
+  const totalProofSteps = lesson.proof.proofSteps.length;
+  const revealedProofCount = Math.min(
+    totalProofSteps,
+    revealedProofSteps[lesson.id] ?? 1,
+  );
+  const userProofOrder = builtOrderByLesson[lesson.id] ?? [];
+  const proofEval = proofEvalByLesson[lesson.id] ?? null;
+
+  const handleRevealNextProofStep = () => {
+    setRevealedProofSteps((prev) => ({
+      ...prev,
+      [lesson.id]: Math.min(totalProofSteps, (prev[lesson.id] ?? 1) + 1),
+    }));
+  };
+
+  const handleRevealAllProofSteps = () => {
+    setRevealedProofSteps((prev) => ({
+      ...prev,
+      [lesson.id]: totalProofSteps,
+    }));
+  };
+
+  const handleResetGuidedProof = () => {
+    setRevealedProofSteps((prev) => ({
+      ...prev,
+      [lesson.id]: 1,
+    }));
+  };
+
+  const handlePickProofPiece = (originalIdx: number) => {
+    setBuiltOrderByLesson((prev) => {
+      const current = prev[lesson.id] ?? [];
+      if (current.includes(originalIdx)) return prev;
+      return {
+        ...prev,
+        [lesson.id]: [...current, originalIdx],
+      };
+    });
+    setProofEvalByLesson((prev) => ({ ...prev, [lesson.id]: null }));
+  };
+
+  const handleRemoveProofPiece = (positionIdx: number) => {
+    setBuiltOrderByLesson((prev) => {
+      const current = prev[lesson.id] ?? [];
+      return {
+        ...prev,
+        [lesson.id]: current.filter((_, idx) => idx !== positionIdx),
+      };
+    });
+    setProofEvalByLesson((prev) => ({ ...prev, [lesson.id]: null }));
+  };
+
+  const handleResetProofBuilder = () => {
+    setBuiltOrderByLesson((prev) => ({ ...prev, [lesson.id]: [] }));
+    setProofEvalByLesson((prev) => ({ ...prev, [lesson.id]: null }));
+  };
+
+  const handleCheckProofConstruction = () => {
+    const res = evaluateProofConstruction(totalProofSteps, userProofOrder);
+    setProofEvalByLesson((prev) => ({ ...prev, [lesson.id]: res }));
+    if (res.isCorrect) {
+      onCompleteProof(lesson.id);
+    }
+  };
 
   const toggleHint = (exId: string) => {
     setRevealedHints((prev) => ({ ...prev, [exId]: !prev[exId] }));
@@ -333,33 +423,286 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
             </ol>
           </section>
 
-          {/* Part 5: Proof */}
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                ۵. اثبات گام‌به‌گام قضیه (Proof)
-              </h2>
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                روش اثبات: {lesson.proof.method}
-              </span>
+          {/* Part 5: Interactive Step-by-Step Proof Workshop */}
+          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+                  ۵. کارگاه تعاملی اثبات‌نویسی گام‌به‌گام (Proof Workshop)
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  روش اثبات: {lesson.proof.method}
+                  {isProofCompleted ? ' · اثبات این قضیه توسط شما تکمیل شده است' : ''}
+                </p>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="حالت تمرین اثبات"
+                className="inline-flex rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 p-1 gap-1"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={proofMode === 'guided'}
+                  onClick={() => setProofMode('guided')}
+                  className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    proofMode === 'guided'
+                      ? 'bg-white dark:bg-slate-800 text-sky-800 dark:text-sky-300 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                  }`}
+                >
+                  <Lightbulb className="w-3.5 h-3.5" />
+                  <span>آموزش گام‌به‌گام</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={proofMode === 'builder'}
+                  onClick={() => setProofMode('builder')}
+                  className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    proofMode === 'builder'
+                      ? 'bg-white dark:bg-slate-800 text-sky-800 dark:text-sky-300 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+                  }`}
+                >
+                  <Puzzle className="w-3.5 h-3.5" />
+                  <span>تمرین ساخت اثبات</span>
+                </button>
+              </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-4 space-y-1">
+            {/* Theorem Statement & Given/Goal breakdown */}
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-4 space-y-3">
               <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {lesson.proof.theoremTitle}
               </div>
               <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                 {lesson.proof.theoremStatement}
               </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5">
+                  <span className="font-bold text-sky-700 dark:text-sky-400">نقطه شروع (فرض و مصالح): </span>
+                  <span className="text-slate-700 dark:text-slate-300">
+                    {stripLeadingProofNumber(lesson.proof.proofSteps[0])}
+                  </span>
+                </div>
+                <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5">
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400">هدف نهایی (حکم): </span>
+                  <span className="text-slate-700 dark:text-slate-300">
+                    {stripLeadingProofNumber(lesson.proof.proofSteps[totalProofSteps - 1])}
+                  </span>
+                </div>
+              </div>
             </div>
 
-            <ol className="space-y-2 text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
-              {lesson.proof.proofSteps.map((line, idx) => (
-                <li key={idx} className="px-3 py-2 rounded-lg bg-slate-50/60 dark:bg-slate-950/40">
-                  {line}
-                </li>
-              ))}
-            </ol>
+            {proofMode === 'guided' ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                  <span>
+                    پله‌ای جلو بروید تا ببینید هر خط دقیقاً با چه مجوز منطقی از خط قبل ساخته می‌شود:
+                  </span>
+                  <span className="font-mono tabular-nums">
+                    {revealedProofCount} / {totalProofSteps} گام نمایش‌داده‌شده
+                  </span>
+                </div>
+
+                <ol className="space-y-2.5">
+                  {lesson.proof.proofSteps.slice(0, revealedProofCount).map((line, idx) => {
+                    const role = getBeginnerStepRole(idx, totalProofSteps);
+                    return (
+                      <li
+                        key={idx}
+                        className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 p-3.5 space-y-1.5"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="font-bold text-sky-800 dark:text-sky-300">
+                            گام {idx + 1}: {role.roleLabel}
+                          </span>
+                        </div>
+                        <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
+                          {stripLeadingProofNumber(line)}
+                        </p>
+                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                          <strong>چرا این گام مجاز است؟</strong> {role.guidanceNote}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ol>
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {revealedProofCount < totalProofSteps ? (
+                    <button
+                      type="button"
+                      onClick={handleRevealNextProofStep}
+                      className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 hover:bg-slate-800 dark:hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      <span>نمایش گام بعدی ({revealedProofCount + 1} از {totalProofSteps})</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setProofMode('builder')}
+                      className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      <Puzzle className="w-4 h-4" />
+                      <span>عالی! حالا خودتان اثبات را بسازید</span>
+                    </button>
+                  )}
+
+                  {revealedProofCount < totalProofSteps && (
+                    <button
+                      type="button"
+                      onClick={handleRevealAllProofSteps}
+                      className="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                    >
+                      نمایش همه گام‌ها
+                    </button>
+                  )}
+
+                  {revealedProofCount > 1 && (
+                    <button
+                      type="button"
+                      onClick={handleResetGuidedProof}
+                      className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-xl text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      <span>شروع دوباره از گام ۱</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+                  <span>
+                    گام‌های زیر به‌هم ریخته‌اند؛ به ترتیب منطقی روی قطعه‌های پایین کلیک کنید تا زنجیره اثبات را از فرض تا حکم بسازید.
+                  </span>
+                  <span className="font-mono tabular-nums">
+                    چیده‌شده: {userProofOrder.length} / {totalProofSteps}
+                  </span>
+                </div>
+
+                {/* Assembled Chain */}
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <span>زنجیره اثباتِ ساخته‌شده توسط شما (برای حذف هر گام روی آن کلیک کنید):</span>
+                    {userProofOrder.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleResetProofBuilder}
+                        className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-normal cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>پاک کردن چیدمان</span>
+                      </button>
+                    )}
+                  </div>
+
+                  {userProofOrder.length === 0 ? (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 py-2">
+                      هنوز گامی انتخاب نکرده‌اید — از قطعه‌های پایین با «گام آغازین» شروع کنید.
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {userProofOrder.map((origIdx, posIdx) => {
+                        const isMatched =
+                          proofEval !== null && posIdx < proofEval.matchedPrefixCount;
+                        const isFirstWrong =
+                          proofEval !== null && proofEval.firstWrongPosition === posIdx;
+
+                        let cardCls =
+                          'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-rose-400';
+                        if (isMatched) {
+                          cardCls =
+                            'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100';
+                        } else if (isFirstWrong) {
+                          cardCls =
+                            'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-950 dark:text-amber-100';
+                        }
+
+                        return (
+                          <button
+                            key={`${origIdx}-${posIdx}`}
+                            type="button"
+                            onClick={() => handleRemoveProofPiece(posIdx)}
+                            className={`w-full text-right min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm flex items-start justify-between gap-3 transition-colors cursor-pointer ${cardCls}`}
+                          >
+                            <span className="leading-relaxed">
+                              <strong className="font-mono ml-1.5">{posIdx + 1}.</strong>
+                              {stripLeadingProofNumber(lesson.proof.proofSteps[origIdx])}
+                            </span>
+                            <span className="text-[11px] text-slate-500 shrink-0">حذف</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Available Shuffled Pieces */}
+                {userProofOrder.length < totalProofSteps && (
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                      قطعه‌های منطقی در دسترس (برای افزودن به زنجیره کلیک کنید):
+                    </div>
+                    <div className="space-y-2">
+                      {shuffledProofIndices
+                        .filter((origIdx) => !userProofOrder.includes(origIdx))
+                        .map((origIdx) => (
+                          <button
+                            key={origIdx}
+                            type="button"
+                            onClick={() => handlePickProofPiece(origIdx)}
+                            className="w-full text-right min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50/40 dark:hover:bg-sky-950/30 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed transition-colors cursor-pointer"
+                          >
+                            {stripLeadingProofNumber(lesson.proof.proofSteps[origIdx])}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Check Button & Pinpoint Diagnostic Feedback */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={userProofOrder.length < totalProofSteps}
+                    onClick={handleCheckProofConstruction}
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-xl bg-slate-900 dark:bg-sky-600 disabled:opacity-40 hover:bg-slate-800 dark:hover:bg-sky-700 text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>بررسی درستی زنجیره اثبات</span>
+                  </button>
+                </div>
+
+                {proofEval && (
+                  <div
+                    className={`rounded-xl border p-4 text-xs sm:text-sm space-y-1 ${
+                      proofEval.isCorrect
+                        ? 'border-emerald-300 dark:border-emerald-800 bg-emerald-50/80 dark:bg-emerald-950/30 text-emerald-950 dark:text-emerald-100'
+                        : 'border-amber-300 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/30 text-amber-950 dark:text-amber-100'
+                    }`}
+                  >
+                    {proofEval.isCorrect ? (
+                      <div>
+                        <strong>آفرین! زنجیره اثبات کاملاً منطقی و درست است (∎).</strong>{' '}
+                        تسلط شما بر اثبات این قضیه ثبت شد (+۴۵ XP).
+                      </div>
+                    ) : (
+                      <div>
+                        <strong>نخستین گسست منطقی در گام {String((proofEval.firstWrongPosition ?? 0) + 1)} است:</strong>{' '}
+                        {proofEval.matchedPrefixCount > 0
+                          ? `${proofEval.matchedPrefixCount} گام نخست درست است؛ `
+                          : ''}
+                        بررسی کنید این گام دقیقاً بر پایه کدام خط قبلی و با چه قانونی مجاز می‌شود (می‌توانید برای حذف روی آن کلیک کنید).
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </section>
 
           {/* Part 6: Worked Examples */}

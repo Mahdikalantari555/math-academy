@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">آکادمی ریاضیات فیزیک</string>
+    <string name="title_activity_main">آکادمی ریاضیات فیزیک</string>
+    <string name="package_name">com.physicsmath.academy</string>
+    <string name="custom_url_scheme">com.physicsmath.academy</string>
+</resources>

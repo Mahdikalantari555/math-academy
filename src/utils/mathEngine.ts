@@ -22,6 +22,7 @@ export function createInitialMathProgress(
     schemaVersion: 1,
     activeLessonId: defaultLessonId,
     completedLessonIds: [],
+    completedProofIds: [],
     bookmarkedLessonIds: [],
     completedExerciseIds: {},
     quizAnswers: {},
@@ -57,6 +58,16 @@ export function validateAndMigrateMathProgress(
     ? Array.from(
         new Set(
           candidate.completedLessonIds.filter(
+            (id): id is string => typeof id === 'string' && validSet.has(id),
+          ),
+        ),
+      )
+    : [];
+
+  const completedProofIds = Array.isArray(candidate.completedProofIds)
+    ? Array.from(
+        new Set(
+          candidate.completedProofIds.filter(
             (id): id is string => typeof id === 'string' && validSet.has(id),
           ),
         ),
@@ -147,6 +158,7 @@ export function validateAndMigrateMathProgress(
     schemaVersion: 1,
     activeLessonId,
     completedLessonIds,
+    completedProofIds,
     bookmarkedLessonIds,
     completedExerciseIds,
     quizAnswers,
@@ -247,7 +259,6 @@ export function evaluateDiagnostic(
   }
 
   const scorePercent = total === 0 ? 0 : Math.round((correctCount / total) * 100);
-  // If user answered all correctly, guide them directly to Stage 2 / 3 entry; otherwise start from their earliest gap
   const recommendedStartLessonId =
     earliestMissedLessonId ?? (answeredCount === total && scorePercent === 100 ? 'lesson-3-1' : 'lesson-1-1');
 
@@ -258,6 +269,96 @@ export function evaluateDiagnostic(
     scorePercent,
     weakDomains,
     recommendedStartLessonId,
+  };
+}
+
+// ============================================================
+// Interactive Step-by-Step Proof Writing Coach & Builder
+// ============================================================
+
+export function stripLeadingProofNumber(stepText: string): string {
+  return stepText.replace(/^[۰-۹0-9]+[\.:\)؟\-\s]+/, '').replace(/∎/g, '').trim();
+}
+
+export function getBeginnerStepRole(index: number, totalSteps: number): {
+  roleLabel: string;
+  guidanceNote: string;
+} {
+  if (index === 0) {
+    return {
+      roleLabel: 'گام آغازین (بیان فرض و تعریف)',
+      guidanceNote: 'در شروع اثبات همیشه فرضیه‌ها و تعریف‌های دقیق را روی کاغذ می‌آوریم تا مصالح استدلال آماده شود.',
+    };
+  }
+  if (index === totalSteps - 1) {
+    return {
+      roleLabel: 'گام پایانی (نتیجه‌گیری حکم ∎)',
+      guidanceNote: 'پیوند زدن آخرین استنتاج منطقی به دقیقاً همان گزاره‌ای که در صورت قضیه می‌خواستیم ثابت کنیم.',
+    };
+  }
+  return {
+    roleLabel: `گام میانی ${index} (استنتاج منطقی)`,
+    guidanceNote: 'تبدیل عبارتِ گام قبلی تنها با تکیه بر یک اصل موضوعه، تعریف، یا قضیه قبلاً ثابت‌شده.',
+  };
+}
+
+export function createShuffledProofIndices(stepCount: number, seedText: string): number[] {
+  const indices = Array.from({ length: stepCount }, (_, i) => i);
+  if (stepCount < 2) return indices;
+
+  let hash = 2166136261;
+  for (let i = 0; i < seedText.length; i++) {
+    hash ^= seedText.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  for (let i = indices.length - 1; i > 0; i--) {
+    hash = Math.imul(hash ^ (i + 17), 16777619);
+    const j = Math.abs(hash) % (i + 1);
+    const temp = indices[i];
+    indices[i] = indices[j];
+    indices[j] = temp;
+  }
+
+  // Guarantee shuffled array is never identical to solved [0, 1, ..., n-1]
+  const isIdentity = indices.every((val, idx) => val === idx);
+  if (isIdentity) {
+    const temp = indices[0];
+    indices[0] = indices[1];
+    indices[1] = temp;
+  }
+  return indices;
+}
+
+export interface ProofConstructionEvaluation {
+  isComplete: boolean;
+  isCorrect: boolean;
+  matchedPrefixCount: number;
+  firstWrongPosition: number | null;
+}
+
+export function evaluateProofConstruction(
+  stepCount: number,
+  userOrder: number[],
+): ProofConstructionEvaluation {
+  const isComplete = userOrder.length === stepCount;
+  let matchedPrefixCount = 0;
+  let firstWrongPosition: number | null = null;
+
+  for (let i = 0; i < userOrder.length; i++) {
+    if (userOrder[i] === i && firstWrongPosition === null) {
+      matchedPrefixCount += 1;
+    } else if (firstWrongPosition === null) {
+      firstWrongPosition = i;
+    }
+  }
+
+  const isCorrect = isComplete && firstWrongPosition === null;
+  return {
+    isComplete,
+    isCorrect,
+    matchedPrefixCount,
+    firstWrongPosition,
   };
 }
 
@@ -289,7 +390,6 @@ export function scheduleSRSReview(
       nextInterval = Math.max(4, Math.round(currentInterval * currentEase));
     }
   } else {
-    // easy
     nextReps = currentReps + 1;
     nextEase = Math.min(2.8, Number((currentEase + 0.15).toFixed(2)));
     if (nextReps === 1) {
@@ -383,19 +483,20 @@ export function calculateMathStats(
   );
   const xp =
     completedLessons * 140 +
+    progress.completedProofIds.length * 45 +
     correctMasteryQuestions * 30 +
     srsRepTotal * 25 +
     (progress.diagnosticCompleted ? 60 : 0);
 
-  let rankTitle = 'نوآموز اصول حساب';
-  if (xp >= 2200) {
-    rankTitle = 'پژوهشگر ارشد ریاضیات';
-  } else if (xp >= 1400) {
-    rankTitle = 'استاد آنالیز و استدلال';
+  let rankTitle = 'نوآموز مبانی ریاضی و فیزیک';
+  if (xp >= 2400) {
+    rankTitle = 'پژوهشگر فیزیک نظری و ریاضیات';
+  } else if (xp >= 1500) {
+    rankTitle = 'استاد آنالیز، جبر و استدلال';
   } else if (xp >= 800) {
-    rankTitle = 'تحلیل‌گر حساب و جبر خطی';
+    rankTitle = 'تحلیل‌گر حساب و مکانیک تحلیلی';
   } else if (xp >= 320) {
-    rankTitle = 'جوینده ساختار جبری';
+    rankTitle = 'جوینده ساختار جبری و اثبات';
   }
 
   return {
@@ -415,7 +516,7 @@ export function calculateMathStats(
 }
 
 // ============================================================
-// Pure Mathematical Simulators for Interactive Math Lab
+// Pure Mathematical & Physics Simulators for Math Lab
 // ============================================================
 
 export interface CalculusSimResult {
@@ -619,69 +720,84 @@ export function computeBayesPosterior(
   };
 }
 
-export function generateGitHubPagesViteConfig(repoName: string): string {
-  const cleanRepo = repoName.trim().replace(/^\/+|\/+$/g, '') || 'master-math-academy';
-  return `import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
-import { VitePWA } from 'vite-plugin-pwa';
+export type DampingRegime = 'underdamped' | 'critical' | 'overdamped';
 
-export default defineConfig({
-  base: process.env.VITE_BASE_PATH || '/${cleanRepo}/',
-  plugins: [
-    react(),
-    tailwindcss(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      manifest: {
-        name: 'آکادمی ریاضیات — از صفر مطلق تا پژوهش',
-        short_name: 'آکادمی ریاضی',
-        display: 'standalone',
-        dir: 'rtl',
-        lang: 'fa',
-      },
-    }),
-  ],
-});`;
+export interface OscillatorSimResult {
+  omega0: number;
+  gamma: number;
+  zeta: number;
+  regime: DampingRegime;
+  timeSeries: { t: number; x: number; v: number }[];
 }
 
-export function generateGitHubActionsWorkflow(branch = 'main'): string {
-  const cleanBranch = branch.trim() || 'main';
-  return `name: Deploy Math Academy PWA to GitHub Pages
+/**
+ * Exact analytical solution for damped harmonic oscillator:
+ * m x'' + b x' + k x = 0, with initial conditions x(0) = x0, x'(0) = v0.
+ */
+export function simulateDampedOscillator(
+  mass: number,
+  damping: number,
+  stiffness: number,
+  x0 = 1.0,
+  v0 = 0.0,
+  durationSec = 10,
+): OscillatorSimResult {
+  const m = Math.max(0.1, mass);
+  const b = Math.max(0, damping);
+  const k = Math.max(0.1, stiffness);
 
-on:
-  push:
-    branches: ["${cleanBranch}"]
-  workflow_dispatch:
+  const omega0 = Math.sqrt(k / m);
+  const gamma = b / (2 * m);
+  const zeta = gamma / omega0;
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+  let regime: DampingRegime = 'underdamped';
+  if (Math.abs(zeta - 1) < 1e-3) {
+    regime = 'critical';
+  } else if (zeta > 1) {
+    regime = 'overdamped';
+  }
 
-jobs:
-  build_and_deploy:
-    environment:
-      name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: |
-          if [ -f package-lock.json ]; then
-            npm ci --legacy-peer-deps || npm install --legacy-peer-deps
-          else
-            npm install --legacy-peer-deps
-          fi
-      - run: npm run build
-        env:
-          VITE_BASE_PATH: /\${{ github.event.repository.name }}/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-      - id: deployment
-        uses: actions/deploy-pages@v4`;
+  const steps = 160;
+  const timeSeries: { t: number; x: number; v: number }[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * durationSec;
+    let x = 0;
+    let v = 0;
+
+    if (regime === 'underdamped') {
+      const omegaD = Math.sqrt(Math.max(1e-8, omega0 * omega0 - gamma * gamma));
+      const c1 = x0;
+      const c2 = (v0 + gamma * x0) / omegaD;
+      const env = Math.exp(-gamma * t);
+      const cosT = Math.cos(omegaD * t);
+      const sinT = Math.sin(omegaD * t);
+      x = env * (c1 * cosT + c2 * sinT);
+      v = env * ((-gamma * c1 + omegaD * c2) * cosT + (-gamma * c2 - omegaD * c1) * sinT);
+    } else if (regime === 'critical') {
+      const c1 = x0;
+      const c2 = v0 + gamma * x0;
+      const env = Math.exp(-gamma * t);
+      x = env * (c1 + c2 * t);
+      v = env * (c2 - gamma * (c1 + c2 * t));
+    } else {
+      const s = Math.sqrt(Math.max(1e-8, gamma * gamma - omega0 * omega0));
+      const r1 = -gamma + s;
+      const r2 = -gamma - s;
+      const c1 = (v0 - r2 * x0) / (r1 - r2);
+      const c2 = (r1 * x0 - v0) / (r1 - r2);
+      x = c1 * Math.exp(r1 * t) + c2 * Math.exp(r2 * t);
+      v = c1 * r1 * Math.exp(r1 * t) + c2 * r2 * Math.exp(r2 * t);
+    }
+
+    timeSeries.push({ t, x, v });
+  }
+
+  return {
+    omega0,
+    gamma,
+    zeta,
+    regime,
+    timeSeries,
+  };
 }

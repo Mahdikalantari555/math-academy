@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { Check, Copy, GitBranch, Grid, Percent, Ruler, Smartphone, TrendingUp } from 'lucide-react';
+import { Activity, Grid, Percent, Ruler, TrendingUp } from 'lucide-react';
 import { MathLabTab } from '../types/course';
 import {
   analyzeMatrix2x2,
   CalculusFunctionId,
   computeBayesPosterior,
   computeNumericalDerivativeAndRiemann,
-  generateGitHubActionsWorkflow,
-  generateGitHubPagesViteConfig,
+  simulateDampedOscillator,
 } from '../utils/mathEngine';
 
 interface MathLabProps {
@@ -19,7 +18,7 @@ const LAB_TABS: { id: MathLabTab; label: string; icon: React.ComponentType<{ cla
   { id: 'calculus', label: 'مشتق و انتگرال ریمان', icon: TrendingUp },
   { id: 'linear', label: 'تبدیل ماتریسی ۲×۲', icon: Grid },
   { id: 'probability', label: 'قضیه بیز و احتمال', icon: Percent },
-  { id: 'deploy', label: 'موبایل PWA و گیت‌هاب', icon: GitBranch },
+  { id: 'dynamics', label: 'نوسانگر فیزیکی و فضای فاز', icon: Activity },
 ];
 
 export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) => {
@@ -49,21 +48,18 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
   const [sensPct, setSensPct] = useState(95);
   const [fprPct, setFprPct] = useState(5);
 
-  // Deploy / PWA state
-  const [repoName, setRepoName] = useState('master-math-academy');
-  const [branchName, setBranchName] = useState('main');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
-  const handleCopy = (id: string, text: string) => {
-    navigator.clipboard?.writeText(text);
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1800);
-  };
+  // Physics Damped Oscillator state
+  const [oscMass, setOscMass] = useState(1.0);
+  const [oscDamping, setOscDamping] = useState(0.6);
+  const [oscStiffness, setOscStiffness] = useState(4.0);
+  const [oscX0, setOscX0] = useState(1.5);
+  const [oscV0, setOscV0] = useState(0.0);
 
   // Pure computations
   const calcRes = computeNumericalDerivativeAndRiemann(fnId, x0, hVal, -0.5, 2.5, riemannN);
   const matRes = analyzeMatrix2x2(matA, matB, matC, matD);
   const bayesRes = computeBayesPosterior(priorPct / 100, sensPct / 100, fprPct / 100);
+  const oscRes = simulateDampedOscillator(oscMass, oscDamping, oscStiffness, oscX0, oscV0, 10);
 
   // SVG Coordinate mapper for Calculus Plot (-2.5..3.5 -> 0..520, -1..6 -> 280..20)
   const mapCalcX = (x: number) => ((x + 2.5) / 6.0) * 480 + 20;
@@ -90,6 +86,36 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
   const ellipsePath = matRes.unitCirclePoints
     .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${mapMatX(p.tx).toFixed(1)} ${mapMatY(p.ty).toFixed(1)}`)
     .join(' ') + ' Z';
+
+  // SVG mappers for Physics Damped Oscillator
+  const maxAbsX = Math.max(
+    1.5,
+    ...oscRes.timeSeries.map((pt) => Math.abs(pt.x)),
+  );
+  const maxAbsV = Math.max(
+    2.5,
+    ...oscRes.timeSeries.map((pt) => Math.abs(pt.v)),
+  );
+  const mapOscT = (t: number) => 28 + (t / 10) * 468;
+  const mapOscX = (x: number) => 115 - (x / maxAbsX) * 92;
+  const oscTimePath = oscRes.timeSeries
+    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${mapOscT(pt.t).toFixed(1)} ${mapOscX(pt.x).toFixed(1)}`)
+    .join(' ');
+
+  const mapPhaseX = (x: number) => 160 + (x / maxAbsX) * 128;
+  const mapPhaseV = (v: number) => 130 - (v / maxAbsV) * 104;
+  const oscPhasePath = oscRes.timeSeries
+    .map((pt, idx) => `${idx === 0 ? 'M' : 'L'} ${mapPhaseX(pt.x).toFixed(1)} ${mapPhaseV(pt.v).toFixed(1)}`)
+    .join(' ');
+  const oscStartPt = oscRes.timeSeries[0];
+  const oscEndPt = oscRes.timeSeries[oscRes.timeSeries.length - 1];
+
+  const regimeLabelFa =
+    oscRes.regime === 'underdamped'
+      ? 'کم‌میرا (نوسان با افت نمایی)'
+      : oscRes.regime === 'critical'
+        ? 'میرایی بحرانی (سریع‌ترین بازگشت بدون نوسان)'
+        : 'فوق‌میرا (بازگشت کند نمایی)';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
@@ -673,96 +699,151 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
         </div>
       )}
 
-      {/* TAB 5: Mobile PWA & GitHub Pages Deploy */}
-      {activeTab === 'deploy' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
-            <div className="flex items-center gap-2.5">
-              <Smartphone className="w-5 h-5 text-sky-600 dark:text-sky-400" />
-              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-                پیش‌نمایش آیکون موبایل (PWA Maskable Safe-Zone)
+      {/* TAB 5: Physics Damped Harmonic Oscillator & Phase Portrait */}
+      {activeTab === 'dynamics' && (
+        <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-6">
+          <aside className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
+            <div>
+              <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                شبیه‌ساز نوسانگر فیزیکی میرا (درس ۷.۱)
               </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                معادله قانون دوم نیوتن با میرایی <span dir="ltr" className="font-mono">m·x&quot; + b·x&apos; + k·x = 0</span> را هم در زمان و هم در فضای فاز <span dir="ltr" className="font-mono">(x, v)</span> بررسی کنید.
+              </p>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              اپلیکیشن فعلی دارای فایل‌های کامل <code className="font-mono">pwa-192x192.png</code>، <code className="font-mono">pwa-512x512.png</code> و <code className="font-mono">pwa-maskable-512x512.png</code> است تا بدون بریدگی روی اندروید و آیفون نصب و با LocalStorage آفلاین اجرا شود.
-            </p>
-            <div className="flex items-center gap-6 py-2">
-              <div className="flex flex-col items-center gap-2">
-                <div className="w-24 h-24 rounded-full border-2 border-dashed border-sky-500 p-2 bg-slate-900 flex items-center justify-center">
-                  <img src="./pwa-maskable-512x512.png" alt="آیکون دایره‌ای" className="w-full h-full rounded-full object-contain" />
-                </div>
-                <span className="text-xs text-slate-500">برش دایره‌ای (Pixel)</span>
-              </div>
-              <div className="flex flex-col items-center gap-2">
-                <div className="w-24 h-24 rounded-2xl border border-slate-300 dark:border-slate-700 p-1 bg-slate-900 flex items-center justify-center">
-                  <img src="./pwa-512x512.png" alt="آیکون مربعی" className="w-full h-full rounded-xl object-contain" />
-                </div>
-                <span className="text-xs text-slate-500">صفحه خانه iOS</span>
-              </div>
-            </div>
-          </section>
 
-          <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
-            <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
-              تولیدکننده تنظیمات انتشار روی GitHub Pages
-            </h2>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => { setOscMass(1); setOscDamping(0); setOscStiffness(4); setOscX0(1.5); setOscV0(0); }}
+                className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                هماهنگ ساده (b=0)
+              </button>
+              <button
+                type="button"
+                onClick={() => { setOscMass(1); setOscDamping(0.6); setOscStiffness(4); setOscX0(1.5); setOscV0(0); }}
+                className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                کم‌میرا (مارپیچ فاز)
+              </button>
+              <button
+                type="button"
+                onClick={() => { setOscMass(1); setOscDamping(4); setOscStiffness(4); setOscX0(1.5); setOscV0(0); }}
+                className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                میرایی بحرانی (ζ=1)
+              </button>
+              <button
+                type="button"
+                onClick={() => { setOscMass(1); setOscDamping(6.5); setOscStiffness(4); setOscX0(1.5); setOscV0(0); }}
+                className="min-h-[38px] px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                فوق‌میرا (ζ&gt;1)
+              </button>
+            </div>
+
+            <label className="block space-y-1">
+              <span className="flex justify-between text-xs text-slate-700 dark:text-slate-300">
+                <span>جرم (m)</span>
+                <span className="font-mono tabular-nums" dir="ltr">{oscMass.toFixed(1)} kg</span>
+              </span>
+              <input type="range" min={0.5} max={4} step={0.1} value={oscMass} onChange={(e) => setOscMass(Number(e.target.value))} className="w-full accent-sky-600" />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="flex justify-between text-xs text-slate-700 dark:text-slate-300">
+                <span>ضریب اصطکاک / میرایی (b)</span>
+                <span className="font-mono tabular-nums" dir="ltr">{oscDamping.toFixed(1)} N·s/m</span>
+              </span>
+              <input type="range" min={0} max={8} step={0.1} value={oscDamping} onChange={(e) => setOscDamping(Number(e.target.value))} className="w-full accent-amber-600" />
+            </label>
+
+            <label className="block space-y-1">
+              <span className="flex justify-between text-xs text-slate-700 dark:text-slate-300">
+                <span>سختی فنر (k)</span>
+                <span className="font-mono tabular-nums" dir="ltr">{oscStiffness.toFixed(1)} N/m</span>
+              </span>
+              <input type="range" min={0.5} max={12} step={0.5} value={oscStiffness} onChange={(e) => setOscStiffness(Number(e.target.value))} className="w-full accent-emerald-600" />
+            </label>
+
             <div className="grid grid-cols-2 gap-3">
-              <label className="text-xs space-y-1">
-                <span className="text-slate-600 dark:text-slate-400">نام مخزن گیت‌هاب</span>
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={repoName}
-                  onChange={(e) => setRepoName(e.target.value)}
-                  className="w-full min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs"
-                />
+              <label className="block space-y-1">
+                <span className="flex justify-between text-xs text-slate-700 dark:text-slate-300">
+                  <span>مکان اولیه x₀</span>
+                  <span className="font-mono tabular-nums" dir="ltr">{oscX0.toFixed(1)}</span>
+                </span>
+                <input type="range" min={-2} max={2} step={0.1} value={oscX0} onChange={(e) => setOscX0(Number(e.target.value))} className="w-full accent-sky-600" />
               </label>
-              <label className="text-xs space-y-1">
-                <span className="text-slate-600 dark:text-slate-400">شاخه انتشار</span>
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={branchName}
-                  onChange={(e) => setBranchName(e.target.value)}
-                  className="w-full min-h-[40px] px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs"
-                />
+
+              <label className="block space-y-1">
+                <span className="flex justify-between text-xs text-slate-700 dark:text-slate-300">
+                  <span>سرعت اولیه v₀</span>
+                  <span className="font-mono tabular-nums" dir="ltr">{oscV0.toFixed(1)}</span>
+                </span>
+                <input type="range" min={-3} max={3} step={0.2} value={oscV0} onChange={(e) => setOscV0(Number(e.target.value))} className="w-full accent-sky-600" />
               </label>
             </div>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-mono text-slate-500" dir="ltr">
-                <span>vite.config.ts</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('vite', generateGitHubPagesViteConfig(repoName))}
-                  className="inline-flex items-center gap-1 text-sky-600 hover:text-sky-700 cursor-pointer"
-                >
-                  {copiedId === 'vite' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedId === 'vite' ? 'کپی شد' : 'کپی'}</span>
-                </button>
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-2 text-xs">
+              <div className="flex justify-between font-mono" dir="ltr">
+                <span className="text-slate-500">ω₀ = √(k/m):</span>
+                <span className="font-bold text-sky-600 dark:text-sky-400 tabular-nums">{oscRes.omega0.toFixed(3)} rad/s</span>
               </div>
-              <pre dir="ltr" className="p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto max-h-40">
-                {generateGitHubPagesViteConfig(repoName)}
-              </pre>
+              <div className="flex justify-between font-mono" dir="ltr">
+                <span className="text-slate-500">ζ = b / (2√(mk)):</span>
+                <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">{oscRes.zeta.toFixed(3)}</span>
+              </div>
+              <div className="pt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between gap-2">
+                <span className="text-slate-500">رژیم دینامیکی:</span>
+                <span className="font-semibold text-emerald-700 dark:text-emerald-400 text-left">{regimeLabelFa}</span>
+              </div>
             </div>
+          </aside>
 
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs font-mono text-slate-500" dir="ltr">
-                <span>.github/workflows/deploy.yml</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy('yml', generateGitHubActionsWorkflow(branchName))}
-                  className="inline-flex items-center gap-1 text-sky-600 hover:text-sky-700 cursor-pointer"
-                >
-                  {copiedId === 'yml' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedId === 'yml' ? 'کپی شد' : 'کپی'}</span>
-                </button>
+          <div className="grid grid-cols-1 xl:grid-cols-[1.15fr_0.85fr] gap-5">
+            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                <span>نمودار جابه‌جایی بر حسب زمان x(t)</span>
+                <span className="font-mono" dir="ltr">t ∈ [0, 10s]</span>
               </div>
-              <pre dir="ltr" className="p-3 rounded-xl bg-slate-950 text-slate-100 font-mono text-[11px] overflow-x-auto max-h-40">
-                {generateGitHubActionsWorkflow(branchName)}
-              </pre>
-            </div>
-          </section>
+              <div className="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                <svg viewBox="0 0 520 230" className="w-full h-auto block" role="img" aria-label="نمودار جابه‌جایی نوسانگر میرا بر حسب زمان">
+                  <line x1="28" y1="115" x2="496" y2="115" stroke="#94a3b8" strokeWidth="1" strokeDasharray="4 4" />
+                  <line x1="28" y1="20" x2="28" y2="210" stroke="#94a3b8" strokeWidth="1" />
+                  <path d={oscTimePath} fill="none" stroke="#0284c7" strokeWidth="2.5" />
+                  <circle cx={mapOscT(oscStartPt.t)} cy={mapOscX(oscStartPt.x)} r="4.5" fill="#f59e0b" />
+                </svg>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                وقتی <span dir="ltr" className="font-mono">ζ &lt; 1</span> است ریشه‌های معادله مشخصه مختلط مزدوج می‌شوند و طبق فرمول اویلر نوسانِ میرا پدید می‌آید؛ برای <span dir="ltr" className="font-mono">ζ ≥ 1</span> ریشه‌ها حقیقی‌اند و هیچ نوسانی رخ نمی‌دهد.
+              </p>
+            </section>
+
+            <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                <span>پرتره فاز (Phase Portrait)</span>
+                <span className="font-mono" dir="ltr">(x, v = x&apos;)</span>
+              </div>
+              <div className="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
+                <svg viewBox="0 0 320 260" className="w-full h-auto block" role="img" aria-label="نمودار فضای فاز سرعت در برابر مکان">
+                  <line x1="16" y1="130" x2="304" y2="130" stroke="#94a3b8" strokeWidth="1" />
+                  <line x1="160" y1="16" x2="160" y2="244" stroke="#94a3b8" strokeWidth="1" />
+                  <path d={oscPhasePath} fill="none" stroke="#0284c7" strokeWidth="2.2" />
+                  <circle cx={mapPhaseX(oscStartPt.x)} cy={mapPhaseV(oscStartPt.v)} r="5" fill="#f59e0b" />
+                  <circle cx={mapPhaseX(oscEndPt.x)} cy={mapPhaseV(oscEndPt.v)} r="4" fill="#10b981" />
+                </svg>
+              </div>
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" /> نقطه شروع
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" /> وضعیت پایان (t=10s)
+                </span>
+              </div>
+            </section>
+          </div>
         </div>
       )}
     </div>

@@ -161,7 +161,7 @@ export const STAGE_6_TO_11_LESSONS: MathLesson[] = [
     titleEn: 'Ordinary Differential Equations & Stability Theory',
     durationMinutes: 50,
     tier: 'پیشرفته (Advanced)',
-    recommendedLab: 'calculus',
+    recommendedLab: 'dynamics',
     conceptualFoundation: {
       intuition:
         'در علوم و مهندسی اغلب نمی‌دانیم خودِ کمیت y(t) در زمان t چه فرمولی دارد؛ بلکه قانونِ «نرخ تغییرِ» آن یعنی dy/dt = f(t, y) را بر حسب وضعیت فعلی می‌دانیم (مثلاً نرخ رشد جمعیت متناسب با جمعیت فعلی، یا شتاب فنر متناسب با جابه‌جایی منفی). معادله دیفرانسیل یعنی کشف کل مسیر آینده سیستم از روی قانونِ لحظه‌ای تغییر و نقطه شروع.',

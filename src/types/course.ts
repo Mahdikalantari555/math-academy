@@ -1,6 +1,6 @@
 export type AppView = 'overview' | 'lesson' | 'lab' | 'srs' | 'progress';
 
-export type MathLabTab = 'foundations' | 'calculus' | 'linear' | 'probability' | 'deploy';
+export type MathLabTab = 'foundations' | 'calculus' | 'linear' | 'probability' | 'dynamics';
 
 export type ThemeMode = 'light' | 'dark';
 
@@ -147,6 +147,7 @@ export interface MathProgressState {
   schemaVersion: number;
   activeLessonId: string;
   completedLessonIds: string[];
+  completedProofIds: string[];
   bookmarkedLessonIds: string[];
   completedExerciseIds: Record<string, string[]>;
   quizAnswers: Record<string, number>;

@@ -17,7 +17,6 @@ import { MATH_LESSONS } from '../data/mathLessons';
 import { MATH_STAGES } from '../data/mathRoadmap';
 import { MathCourseStats, MathProgressState, TopicTier } from '../types/course';
 import { getStageProgressSummary } from '../utils/mathEngine';
-import { PWAInstallButton } from './PWAInstallButton';
 
 interface CourseOverviewProps {
   progress: MathProgressState;
@@ -76,19 +75,19 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 items-center">
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-medium text-sky-700 dark:text-sky-400">
-            <span className="whitespace-nowrap">۱۱ مرحله سلسله‌مراتبی</span>
+            <span className="whitespace-nowrap">دوره ویژه فیزیک (مکانیک تا کوانتوم و نسبیت)</span>
             <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">شروع از صفر مطلق تا پژوهش</span>
+            <span className="whitespace-nowrap">۱۱ مرحله از صفر مطلق</span>
             <span aria-hidden="true">·</span>
-            <span className="whitespace-nowrap">آفلاین با LocalStorage</span>
+            <span className="whitespace-nowrap">اثبات‌نویسی گام‌به‌گام برای مبتدی‌ها</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-[1.2] text-balance">
-            دوره جامع ریاضیات: از معنای عدد تا ریاضیات پژوهشی
+            ریاضیات برای فیزیک: از معنای عدد تا فیزیک نظری و پژوهش
           </h1>
 
           <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-            بدون هیچ پیش‌فرضی از حساب و کسرها شروع کنید و با روش تدریس ۱۰بخشی (شهود، تعریف رسمی، استخراج از اصول اولیه، اثبات خط‌به‌خط و بازیابی فعال) تا آنالیز، جبر مجرد و مدل‌سازی علمی پیش بروید.
+            بدون نیاز به هیچ پیش‌زمینه قبلی از حساب و کسرها شروع کنید. در هر درس با روش ۱۰بخشی — از شهود فیزیکی، تعریف نمادین و کارگاه تعاملی اثبات‌نویسی خط‌به‌خط تا آزمایشگاه نوسانگر و مرور فاصله‌دار — زبان واقعی قوانین طبیعت را یاد می‌گیرید.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -113,8 +112,6 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
                 {progress.diagnosticCompleted ? 'بازبینی آزمون تشخیصی' : 'آزمون تشخیصی و سطح‌یابی'}
               </span>
             </button>
-
-            <PWAInstallButton />
           </div>
         </div>
 
@@ -122,7 +119,7 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
           {!imgError ? (
             <img
               src={heroMathImg}
-              alt="تصویرسازی مهندسی نقشه ریاضیات: مارپیچ طلایی، انتگرال ریمان، میدان برداری و منیفلد توپولوژیک"
+              alt="تصویرسازی نقشه ریاضیات فیزیک: مارپیچ طلایی، انتگرال ریمان، میدان برداری و منیفلد توپولوژیک"
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
               className="w-full h-full object-cover block"
@@ -130,8 +127,8 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center text-slate-200 bg-gradient-to-br from-slate-900 to-sky-950">
               <Compass className="w-10 h-10 text-sky-400 mb-3" />
-              <p className="text-sm font-semibold">آکادمی ریاضیات — از صفر مطلق تا سطح پژوهش</p>
-              <p className="text-xs text-slate-400 mt-1">۱۱ مرحله · ۲۱ درس جامع ۱۰بخشی · آزمایشگاه تعاملی</p>
+              <p className="text-sm font-semibold">آکادمی ریاضیات برای فیزیک — از صفر مطلق تا پژوهش</p>
+              <p className="text-xs text-slate-400 mt-1">۱۱ مرحله · ۲۱ درس جامع ۱۰بخشی · کارگاه اثبات و شبیه‌ساز فیزیک</p>
             </div>
           )}
         </div>
@@ -199,15 +196,67 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
           onClick={onOpenLab}
           className="text-right rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-sky-400 dark:hover:border-sky-600 p-4 sm:p-5 transition-colors cursor-pointer"
         >
-          <div className="text-xs text-slate-500 dark:text-slate-400">رتبه علمی و تجربه</div>
-          <div className="mt-1.5 text-lg font-bold text-slate-900 dark:text-slate-100 truncate">
-            {stats.rankTitle}
+          <div className="text-xs text-slate-500 dark:text-slate-400">تسلط بر اثبات‌ها و شبیه‌ساز</div>
+          <div className="mt-1.5 flex items-baseline justify-between gap-2">
+            <span className="text-2xl font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">
+              {progress.completedProofIds.length}
+            </span>
+            <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+              از {stats.totalLessons} اثبات تکمیل‌شده
+            </span>
           </div>
           <div className="mt-3 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span className="font-mono tabular-nums">{stats.xp} XP</span>
             <span className="text-sky-700 dark:text-sky-400 font-medium">باز کردن آزمایشگاه ←</span>
           </div>
         </button>
+      </section>
+
+      {/* Beginner 4-Habit Proof & Physics Method Strip */}
+      <section aria-label="چگونه از صفر ریاضیات فیزیک و اثبات‌نویسی را یاد بگیریم" className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
+            چگونه یک مبتدی از صفر اثبات‌نویسی و ریاضیات فیزیک را می‌آموزد؟
+          </h2>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            در بخش ۵ هر درس، همین ۴ گام را به‌صورت تعاملی تمرین می‌کنید
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            {
+              num: '۰۱',
+              title: 'تفکیک فرض از حکم',
+              desc: 'پیش از هر محاسبه، دقیقاً مشخص می‌کنیم «چه چیزهایی را داریم» و «چه چیزی را باید نشان دهیم».',
+            },
+            {
+              num: '۰۲',
+              title: 'ترجمه واژه‌ها به نماد',
+              desc: 'مفاهیم کیفی (مثل عدد زوج، خط مماس یا میرایی) را به یک معادله یا تعریف دقیق تبدیل می‌کنیم.',
+            },
+            {
+              num: '۰۳',
+              title: 'چراییِ هر گام منطقی',
+              desc: 'هیچ خطی بدون دلیل مجاز نیست؛ کنار هر مرحله توضیح داده می‌شود کدام اصل یا قانون آن را مجاز کرده است.',
+            },
+            {
+              num: '۰۴',
+              title: 'چک فیزیکی و ساخت دوباره',
+              desc: 'پس از فهم خط‌به‌خط، گام‌های به‌هم‌ریخته را خودتان سرهم می‌کنید و معادله را در آزمایشگاه فیزیک می‌سنجید.',
+            },
+          ].map((habit) => (
+            <div
+              key={habit.num}
+              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 space-y-1.5"
+            >
+              <div className="font-mono text-xs font-bold text-sky-700 dark:text-sky-400 tabular-nums">
+                {habit.num}
+              </div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{habit.title}</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{habit.desc}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Hierarchical 11-Stage Roadmap Section */}

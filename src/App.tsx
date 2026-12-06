@@ -4,7 +4,6 @@ import { DiagnosticModal } from './components/DiagnosticModal';
 import { LessonStudio } from './components/LessonStudio';
 import { MathLab } from './components/MathLab';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { OfflineIndicator } from './components/PWAInstallButton';
 import { ProgressDashboard } from './components/ProgressDashboard';
 import { SRSReviewView } from './components/SRSReviewView';
 import { TopBar } from './components/TopBar';
@@ -220,6 +219,17 @@ export default function App() {
     });
   };
 
+  const handleCompleteProof = (lessonId: string) => {
+    setProgress((prev) => {
+      if (prev.completedProofIds.includes(lessonId)) return prev;
+      return {
+        ...prev,
+        completedProofIds: [...prev.completedProofIds, lessonId],
+        lastUpdatedAt: new Date().toISOString(),
+      };
+    });
+  };
+
   const handleExportJson = () => {
     const blob = new Blob([JSON.stringify(progress, null, 2)], {
       type: 'application/json',
@@ -269,7 +279,7 @@ export default function App() {
             onSelectLesson={handleSelectLesson}
             onOpenDiagnostic={() => setDiagnosticOpen(true)}
             onOpenSRS={() => setActiveView('srs')}
-            onOpenLab={() => handleOpenLab('calculus')}
+            onOpenLab={() => handleOpenLab('dynamics')}
           />
         )}
 
@@ -282,6 +292,7 @@ export default function App() {
             onToggleExerciseDone={handleToggleExerciseDone}
             onSelectQuizOption={handleSelectQuizOption}
             onSubmitMasteryCheck={handleSubmitMasteryCheck}
+            onCompleteProof={handleCompleteProof}
             onUpdateNote={handleUpdateNote}
             onOpenLab={handleOpenLab}
             onOpenSRS={() => setActiveView('srs')}
@@ -320,8 +331,6 @@ export default function App() {
         }}
         dueSrsCount={stats.dueSrsCount}
       />
-
-      <OfflineIndicator />
 
       <DiagnosticModal
         isOpen={diagnosticOpen}

@@ -10,7 +10,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۱ تا ۱۶ (۴ ماه)',
     dailyPaceMinutes: 40,
     prerequisiteStageIds: [],
-    overview: 'شروع از صفر مطلق بدون هیچ پیش‌فرض قبلی: معنای عدد، حساب، کسرها، جبر مقدماتی، هندسه اقلیدسی، مثلثات پایه، زبان نمادین و منطق اثبات.',
+    overview: 'شروع از صفر مطلق بدون هیچ پیش‌فرضی: معنای عدد، کسرها و تحلیل ابعادی در اندازه‌گیری فیزیکی، جبر، بردارهای حرکت، مثلثات تجزیه نیروها و منطق اثبات گام‌به‌گام.',
     resources: [
       { title: 'Prealgebra & Elementary Algebra', author: 'OpenStax', chapters: 'فصل‌های ۱ تا ۱۲', role: 'منبع اصلی' },
       { title: 'How to Prove It: A Structured Approach', author: 'Daniel J. Velleman', chapters: 'فصل‌های ۱ تا ۳ (مبانی منطق و اثبات)', role: 'منبع تکمیلی' },
@@ -44,7 +44,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۱۷ تا ۲۶ (۲.۵ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-1'],
-    overview: 'تکمیل ابزارهای تحلیلی پیش از ورود به آنالیز تغییر: توابع پیشرفته، استقرای ریاضی، اعداد مختلط، مقاطع مخروطی و بردارها.',
+    overview: 'تکمیل ابزارهای تحلیلی پیش از مکانیک و موج: امواج سینوسی، فازورهای مختلط، مقاطع مخروطی در مدارهای کپلری، معادلات پارامتری حرکت و بردارها.',
     resources: [
       { title: 'Precalculus (2nd Edition)', author: 'OpenStax', chapters: 'فصل‌های ۱ تا ۱۲', role: 'منبع اصلی' },
       { title: 'Precalculus: Mathematics for Calculus', author: 'James Stewart et al.', chapters: 'منتخب مسائل استنتاجی و مختصات قطبی', role: 'منبع تکمیلی' },
@@ -69,7 +69,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۲۷ تا ۴۴ (۴.۵ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-1', 'stage-2'],
-    overview: 'مطالعه ریاضیات تغییر پیوسته و انباشت بر اساس کتاب Thomas: از حد و پیوستگی و قضیه اساسی حساب تا سری‌های تیلور و حساب برداری.',
+    overview: 'زبان حرکت و میدان‌های فیزیکی بر اساس Thomas: از سرعت لحظه‌ای، شتاب و کارِ نیرو تا سری‌های اختلالی تیلور و قضایای گرین، استوکس و گاوس در الکترومغناطیس ماکسول.',
     resources: [
       { title: "Thomas' Calculus (14th Edition)", author: 'Hass, Heil, Weir', chapters: 'فصل‌های ۲ تا ۱۶ کامل', role: 'منبع اصلی' },
       { title: 'Calculus (Early Transcendentals)', author: 'James Stewart', chapters: 'مسائل تکمیلی بهینه‌سازی و کاربردها', role: 'منبع تکمیلی' },
@@ -95,7 +95,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۴۵ تا ۵۸ (۳.۵ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-1', 'stage-2'],
-    overview: 'قلب ریاضیات مدرن و محاسباتی بر اساس ساختار چهار فضای بنیادی گیلبرت استرنگ: از دستگاه‌های خطی تا تجزیه SVD و قضیه طیفی.',
+    overview: 'زبان حالت‌های کوانتومی و تانسور لختی بر اساس گیلبرت استرنگ: تبدیلات خطی، مقادیر ویژه (ترازهای انرژی)، پایه‌های متعامدیکه، قضیه طیفی هرمیتی و تجزیه SVD.',
     resources: [
       { title: 'Introduction to Linear Algebra (6th Ed.)', author: 'Gilbert Strang', chapters: 'فصل‌های ۱ تا ۱۰ کامل', role: 'منبع اصلی' },
       { title: 'Linear Algebra Done Right', author: 'Sheldon Axler', chapters: 'فصل‌های ۱ تا ۹ (رویکرد اثباتی بدون دترمینان)', role: 'منبع تکمیلی' },
@@ -118,7 +118,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۵۹ تا ۷۸ (۵ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-1', 'stage-3'],
-    overview: 'بازسازی سخت‌گیرانه و اثباتی حساب دیفرانسیل و انتگرال: تمامیت اعداد حقیقی، فضاهای متریک، فشردگی، همگرایی یکنواخت و انتگرال لبگ.',
+    overview: 'پایه‌گذاری سخت‌گیرانه حد، همگرایی یکنواخت سری‌های فوریه و توابع موج در فضاهای متریک و نُرم‌دار (L²)، و انتگرال لبگ برای مکانیک کوانتومی و ترمودینامیک آماری.',
     resources: [
       { title: 'Understanding Analysis', author: 'Stephen Abbott', chapters: 'فصل‌های ۱ تا ۸ (ورود شهودی به اثبات‌های آنالیز)', role: 'منبع اصلی' },
       { title: 'Principles of Mathematical Analysis', author: 'Walter Rudin', chapters: 'فصل‌های ۱ تا ۱۱ (استاندارد پژوهشی)', role: 'منبع اصلی' },
@@ -141,7 +141,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۷۹ تا ۹۴ (۴ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-1', 'stage-3', 'stage-4'],
-    overview: 'فرمول‌بندی ریاضی عدم قطعیت از شمارش و اصول کولموگروف تا قضیه حد مرکزی، استنباط بیزی و فرآیندهای تصادفی.',
+    overview: 'مبنای مکانیک آماری و تحلیل خطای آزمایشگاهی: از اصول کولموگروف، استنباط بیزی و تابع تقسیم آماری تا قضیه حد مرکزی و فرآیندهای تصادفی.',
     resources: [
       { title: 'A First Course in Probability', author: 'Sheldon Ross', chapters: 'فصل‌های ۱ تا ۱۰', role: 'منبع اصلی' },
       { title: 'Statistical Inference', author: 'Casella & Berger', chapters: 'فصل‌های ۵ تا ۱۰ (استنباط ریاضی)', role: 'منبع تکمیلی' },
@@ -164,7 +164,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۹۵ تا ۱۱۰ (۴ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-3', 'stage-4'],
-    overview: 'مطالعه تکامل سیستم‌های پیوسته در زمان و فضا: از ODEها و تبدیل لاپلاس تا معادلات با مشتقات جزئی، پایداری، آشوب و دوشاخگی.',
+    overview: 'قلب مدل‌سازی دینامیک فیزیکی: نوسانگر هماهنگ میرا، فضای فاز، معادلات موج و گرما و لاپلاس (PDE)، اصل پایداری لیاپونوف و آشوب غیرخطی.',
     resources: [
       { title: 'Elementary Differential Equations and Boundary Value Problems', author: 'Boyce & DiPrima', chapters: 'فصل‌های ۱ تا ۱۱', role: 'منبع اصلی' },
       { title: 'Nonlinear Dynamics and Chaos', author: 'Steven Strogatz', chapters: 'فصل‌های ۱ تا ۱۰ (پایداری، دوشاخگی و آشوب)', role: 'منبع تکمیلی' },
@@ -185,7 +185,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۱۱۱ تا ۱۲۴ (۳.۵ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-1'],
-    overview: 'ساختارهای گسسته و پایه علوم کامپیوتر و ترکیبیات: منطق محمولات، نظریه مجموعه‌ها، نظریه گراف، روابط بازگشتی، نظریه اعداد و پیچیدگی.',
+    overview: 'تقویت دقت استدلال قیاسی، شمارش حالت‌های میکروسکوپی (ترکیبیات)، تقارن‌های جایگشتی و ساختارهای شبکه‌ای در فیزیک آماری و اطلاعات کوانتومی.',
     resources: [
       { title: 'Discrete Mathematics and Its Applications', author: 'Kenneth H. Rosen', chapters: 'فصل‌های ۱ تا ۱۱ کامل', role: 'منبع اصلی' },
       { title: 'Concrete Mathematics', author: 'Graham, Knuth, Patashnik', chapters: 'فصل‌های جمع‌ها، روابط بازگشتی و نظریه اعداد', role: 'منبع تکمیلی' },
@@ -206,7 +206,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۱۲۵ تا ۱۶۰ (۹ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-4', 'stage-5', 'stage-8'],
-    overview: 'ورود به ریاضیات پژوهشی محض: جبر مجرد و نظریه گالوا، توپولوژی عمومی و جبری، آنالیز تابعی و مختلط، هندسه دیفرانسیل، منیفلدها و حساب وردشی.',
+    overview: 'ورود به ریاضیات فیزیک نظری مدرن: فضاهای هیلبرت و عملگرهای کوانتومی، گروه‌های لی و تقارن‌های پیمانه‌ای، هندسه ریمانی برای نسبیت عام و حساب وردشی لاگرانژ.',
     resources: [
       { title: 'Introductory Functional Analysis with Applications', author: 'Erwin Kreyszig', chapters: 'فصل‌های ۱ تا ۹ (باناخ، هیلبرت و عملگرها)', role: 'منبع اصلی' },
       { title: 'Abstract Algebra', author: 'Dummit & Foote', chapters: 'بخش‌های گروه‌ها، حلقه‌ها، میدان‌ها و گالوا', role: 'منبع اصلی' },
@@ -229,7 +229,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۱۶۱ تا ۱۸۴ (۶ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-4', 'stage-5', 'stage-7'],
-    overview: 'پل میان ریاضیات نظری و محاسبه دقیق عددی: تحلیل خطا، بهینه‌سازی محدب، روش‌های عددی ODE/PDE، مونت‌کارلو، درون‌یابی و نظریه تقریب.',
+    overview: 'شبیه‌سازی عددی سیستم‌های فیزیکی حل‌نشدنی تحلیلی: روش‌های رانگ-کوتا و المان محدود (FEM) برای معادلات میدان، مونت‌کارلو در فیزیک آماری و بهینه‌سازی وردشی.',
     resources: [
       { title: 'Numerical Analysis', author: 'Burden & Faires', chapters: 'فصل‌های ۱ تا ۱۲', role: 'منبع اصلی' },
       { title: 'Convex Optimization', author: 'Stephen Boyd & Lieven Vandenberghe', chapters: 'فصل‌های ۱ تا ۱۱', role: 'منبع اصلی' },
@@ -249,7 +249,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۱۸۵ به بعد (پژوهش مستمر)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-6', 'stage-9', 'stage-10'],
-    overview: 'سنتز نهایی شاخه‌های ظاهراً مجزای ریاضیات برای تحقیق مستقل و تولید مدل‌های نوین: نظریه اطلاعات، بازی‌ها، کنترل، حساب تصادفی، نظریه رده‌ها و مبانی یادگیری.',
+    overview: 'سنتز شاخه‌های ریاضی برای پژوهش در فیزیک نظری: مکانیک تحلیلی همیلتونی، انتگرال تصادفی لانژوین، آنتروپی و نظریه اطلاعات، و نظریه رده‌ها.',
     resources: [
       { title: 'Elements of Information Theory', author: 'Cover & Thomas', chapters: 'فصل‌های ۱ تا ۱۲', role: 'منبع اصلی' },
       { title: 'Categories for the Working Mathematician', author: 'Saunders Mac Lane', chapters: 'فصل‌های ۱ تا ۵', role: 'منبع تکمیلی' },
