@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Activity, Grid, Percent, Ruler, TrendingUp } from 'lucide-react';
+import { LAB_INTERACTIVE_FORMULAS } from '../data/lessonFormulas';
 import { MathLabTab } from '../types/course';
 import {
   analyzeMatrix2x2,
@@ -8,9 +9,12 @@ import {
   computeNumericalDerivativeAndRiemann,
   simulateDampedOscillator,
 } from '../utils/mathEngine';
+import { InteractiveFormulaCard } from './InteractiveFormulaCard';
+import { LatexFormula, MathText } from './MathText';
 
 interface MathLabProps {
   initialTab?: MathLabTab;
+  onOpenGlossary?: () => void;
 }
 
 const LAB_TABS: { id: MathLabTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -21,7 +25,7 @@ const LAB_TABS: { id: MathLabTab; label: string; icon: React.ComponentType<{ cla
   { id: 'dynamics', label: 'نوسانگر فیزیکی و فضای فاز', icon: Activity },
 ];
 
-export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) => {
+export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations', onOpenGlossary }) => {
   const [activeTab, setActiveTab] = useState<MathLabTab>(initialTab);
 
   // Foundations state
@@ -158,6 +162,12 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
         </div>
       </div>
 
+      {/* Interactive Click-to-Inspect Lab Formula */}
+      <InteractiveFormulaCard
+        formula={LAB_INTERACTIVE_FORMULAS[activeTab]}
+        onOpenGlossary={onOpenGlossary}
+      />
+
       {/* TAB 1: Foundations */}
       {activeTab === 'foundations' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -167,7 +177,7 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
                 هم‌ارزی کسرها و تناسب هندسی (درس ۱.۲)
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                چرا ضرب صورت و مخرج در یک عدد غیرصفر k مقدار کسر را تغییر نمی‌دهد؟ چون بخش‌های کوچک‌تر ولی با همان نسبت کل را برمی‌داریم.
+                <MathText text={'چرا ضرب صورت و مخرج در یک عدد غیرصفر $k$ مقدار کسر $\\frac{a}{b}$ را تغییر نمی‌دهد؟ چون بخش‌های کوچک‌تر ولی با همان نسبت کل را برمی‌داریم.'} />
               </p>
             </div>
 
@@ -213,9 +223,9 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
 
             <div className="space-y-3 pt-2">
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1" dir="ltr">
-                  <span>Original: {fracA}/{fracB}</span>
-                  <span>{((fracA / fracB) * 100).toFixed(1)}%</span>
+                <div className="flex justify-between items-center text-xs mb-1.5" dir="ltr">
+                  <LatexFormula latex={`\\frac{${fracA}}{${fracB}}`} className="text-sm text-sky-700 dark:text-sky-300 font-semibold" />
+                  <span className="font-mono">{((fracA / fracB) * 100).toFixed(1)}%</span>
                 </div>
                 <div className="grid gap-1 h-9" style={{ gridTemplateColumns: `repeat(${fracB}, minmax(0, 1fr))` }}>
                   {Array.from({ length: fracB }).map((_, i) => (
@@ -232,9 +242,12 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
               </div>
 
               <div>
-                <div className="flex justify-between text-xs font-mono mb-1" dir="ltr">
-                  <span>Scaled (×{scaleK}): {fracA * scaleK}/{fracB * scaleK}</span>
-                  <span>{(((fracA * scaleK) / (fracB * scaleK)) * 100).toFixed(1)}%</span>
+                <div className="flex justify-between items-center text-xs mb-1.5" dir="ltr">
+                  <LatexFormula
+                    latex={`\\frac{${fracA} \\times ${scaleK}}{${fracB} \\times ${scaleK}} = \\frac{${fracA * scaleK}}{${fracB * scaleK}}`}
+                    className="text-sm text-amber-700 dark:text-amber-300 font-semibold"
+                  />
+                  <span className="font-mono">{(((fracA * scaleK) / (fracB * scaleK)) * 100).toFixed(1)}%</span>
                 </div>
                 <div
                   className="grid gap-0.5 h-9"
@@ -308,12 +321,29 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
                         key={p}
                         className={active ? 'bg-sky-50 dark:bg-sky-950/50 font-semibold text-sky-900 dark:text-sky-200' : ''}
                       >
-                        <td className="py-2 px-2">{baseN}^{p}</td>
+                        <td className="py-2 px-2">
+                          <LatexFormula latex={`${baseN}^{${p}}`} />
+                        </td>
                         <td className="py-2 px-2 text-xs text-slate-500 dark:text-slate-400">
-                          {p > 0 ? `× ${baseN}` : p === 0 ? `${baseN}¹ ÷ ${baseN}` : `1 / ${baseN}^${Math.abs(p)}`}
+                          <LatexFormula
+                            latex={
+                              p > 0
+                                ? `\\times ${baseN}`
+                                : p === 0
+                                  ? `\\frac{${baseN}^1}{${baseN}}`
+                                  : `\\frac{1}{${baseN}^{${Math.abs(p)}}}`
+                            }
+                          />
                         </td>
                         <td className="py-2 px-2 text-right tabular-nums">
-                          {p >= 0 ? val : `1/${Math.pow(baseN, -p)} (${val.toFixed(4)})`}
+                          {p >= 0 ? (
+                            val
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5">
+                              <LatexFormula latex={`\\frac{1}{${Math.pow(baseN, -p)}}`} />
+                              <span className="text-slate-500">({val.toFixed(4)})</span>
+                            </span>
+                          )}
                         </td>
                       </tr>
                     );
@@ -339,27 +369,29 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
             </div>
 
             <div className="space-y-1.5">
-              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">انتخاب تابع f(x):</span>
-              <div className="grid grid-cols-2 gap-2 font-mono text-xs" dir="ltr">
+              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                <MathText text="انتخاب تابع $f(x)$:" />
+              </span>
+              <div className="grid grid-cols-2 gap-2 text-xs" dir="ltr">
                 {(
                   [
-                    { id: 'square', label: '0.5 x²' },
-                    { id: 'sin', label: 'sin(x) + 1.5' },
-                    { id: 'exp', label: 'e^(0.5x)' },
-                    { id: 'cubic', label: '0.25x³ - 0.75x + 1.5' },
-                  ] as { id: CalculusFunctionId; label: string }[]
+                    { id: 'square', latex: '\\frac{1}{2}x^2' },
+                    { id: 'sin', latex: '\\sin(x) + 1.5' },
+                    { id: 'exp', latex: 'e^{0.5x}' },
+                    { id: 'cubic', latex: '0.25x^3 - 0.75x + 1.5' },
+                  ] as { id: CalculusFunctionId; latex: string }[]
                 ).map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setFnId(item.id)}
-                    className={`min-h-[40px] px-2 py-1.5 rounded-xl border text-center cursor-pointer transition-colors ${
+                    className={`min-h-[42px] px-2 py-1.5 rounded-xl border text-center cursor-pointer transition-colors ${
                       fnId === item.id
                         ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/50 text-sky-900 dark:text-sky-200 font-semibold'
                         : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                     }`}
                   >
-                    {item.label}
+                    <LatexFormula latex={item.latex} />
                   </button>
                 ))}
               </div>
@@ -634,7 +666,7 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
                 به‌روزرسانی باور با قضیه بیز (درس ۶.۱)
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                تأثیر نرخ پایه P(H) بر احتمال پسین P(H|+) را بدون افتادن در مغالطه دادستان مشاهده کنید.
+                <MathText text={'تأثیر نرخ پایه $P(H)$ بر احتمال پسین $P(H \\mid +)$ را بدون افتادن در مغالطه دادستان مشاهده کنید.'} />
               </p>
             </div>
 
@@ -708,7 +740,7 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
                 شبیه‌ساز نوسانگر فیزیکی میرا (درس ۷.۱)
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                معادله قانون دوم نیوتن با میرایی <span dir="ltr" className="font-mono">m·x&quot; + b·x&apos; + k·x = 0</span> را هم در زمان و هم در فضای فاز <span dir="ltr" className="font-mono">(x, v)</span> بررسی کنید.
+                <MathText text={'معادله قانون دوم نیوتن با میرایی $m\\ddot{x} + b\\dot{x} + kx = 0$ را هم در زمان و هم در فضای فاز $(x, v)$ بررسی کنید.'} />
               </p>
             </div>
 
@@ -786,13 +818,13 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
             </div>
 
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 space-y-2 text-xs">
-              <div className="flex justify-between font-mono" dir="ltr">
-                <span className="text-slate-500">ω₀ = √(k/m):</span>
-                <span className="font-bold text-sky-600 dark:text-sky-400 tabular-nums">{oscRes.omega0.toFixed(3)} rad/s</span>
+              <div className="flex justify-between items-center" dir="ltr">
+                <LatexFormula latex={'\\omega_0 = \\sqrt{\\frac{k}{m}}'} className="text-slate-600 dark:text-slate-300" />
+                <span className="font-mono font-bold text-sky-600 dark:text-sky-400 tabular-nums">{oscRes.omega0.toFixed(3)} rad/s</span>
               </div>
-              <div className="flex justify-between font-mono" dir="ltr">
-                <span className="text-slate-500">ζ = b / (2√(mk)):</span>
-                <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">{oscRes.zeta.toFixed(3)}</span>
+              <div className="flex justify-between items-center" dir="ltr">
+                <LatexFormula latex={'\\zeta = \\frac{b}{2\\sqrt{mk}}'} className="text-slate-600 dark:text-slate-300" />
+                <span className="font-mono font-bold text-amber-600 dark:text-amber-400 tabular-nums">{oscRes.zeta.toFixed(3)}</span>
               </div>
               <div className="pt-1 border-t border-slate-200 dark:border-slate-800 flex justify-between gap-2">
                 <span className="text-slate-500">رژیم دینامیکی:</span>
@@ -804,8 +836,8 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
           <div className="grid grid-cols-1 xl:grid-cols-[1.15fr_0.85fr] gap-5">
             <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-3">
               <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-                <span>نمودار جابه‌جایی بر حسب زمان x(t)</span>
-                <span className="font-mono" dir="ltr">t ∈ [0, 10s]</span>
+                <span><MathText text="نمودار جابه‌جایی بر حسب زمان $x(t)$" /></span>
+                <LatexFormula latex={'t \\in [0, 10\\text{ s}]'} />
               </div>
               <div className="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950">
                 <svg viewBox="0 0 520 230" className="w-full h-auto block" role="img" aria-label="نمودار جابه‌جایی نوسانگر میرا بر حسب زمان">
@@ -816,7 +848,7 @@ export const MathLab: React.FC<MathLabProps> = ({ initialTab = 'foundations' }) 
                 </svg>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                وقتی <span dir="ltr" className="font-mono">ζ &lt; 1</span> است ریشه‌های معادله مشخصه مختلط مزدوج می‌شوند و طبق فرمول اویلر نوسانِ میرا پدید می‌آید؛ برای <span dir="ltr" className="font-mono">ζ ≥ 1</span> ریشه‌ها حقیقی‌اند و هیچ نوسانی رخ نمی‌دهد.
+                <MathText text={'وقتی $\\zeta < 1$ است ریشه‌های معادله مشخصه مختلط مزدوج می‌شوند و طبق فرمول اویلر نوسانِ میرا پدید می‌آید؛ برای $\\zeta \\ge 1$ ریشه‌ها حقیقی‌اند و هیچ نوسانی رخ نمی‌دهد.'} />
               </p>
             </section>
 

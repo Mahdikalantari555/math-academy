@@ -6,6 +6,7 @@ import { MathLab } from './components/MathLab';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { ProgressDashboard } from './components/ProgressDashboard';
 import { SRSReviewView } from './components/SRSReviewView';
+import { SymbolsAtlasView } from './components/SymbolsAtlasView';
 import { TopBar } from './components/TopBar';
 import { MATH_LESSONS } from './data/mathLessons';
 import { MATH_STAGES } from './data/mathRoadmap';
@@ -73,6 +74,11 @@ export default function App() {
   const handleOpenLab = (tab: MathLabTab = 'foundations') => {
     setLabTab(tab);
     setActiveView('lab');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenGlossary = () => {
+    setActiveView('glossary');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -280,6 +286,7 @@ export default function App() {
             onOpenDiagnostic={() => setDiagnosticOpen(true)}
             onOpenSRS={() => setActiveView('srs')}
             onOpenLab={() => handleOpenLab('dynamics')}
+            onOpenGlossary={handleOpenGlossary}
           />
         )}
 
@@ -296,10 +303,17 @@ export default function App() {
             onUpdateNote={handleUpdateNote}
             onOpenLab={handleOpenLab}
             onOpenSRS={() => setActiveView('srs')}
+            onOpenGlossary={handleOpenGlossary}
           />
         )}
 
-        {activeView === 'lab' && <MathLab key={labTab} initialTab={labTab} />}
+        {activeView === 'glossary' && (
+          <SymbolsAtlasView onGoToLesson={handleSelectLesson} />
+        )}
+
+        {activeView === 'lab' && (
+          <MathLab key={labTab} initialTab={labTab} onOpenGlossary={handleOpenGlossary} />
+        )}
 
         {activeView === 'srs' && (
           <SRSReviewView

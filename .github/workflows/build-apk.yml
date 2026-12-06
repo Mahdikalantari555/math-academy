@@ -34,8 +34,18 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Set up Android SDK packages (API 35)
+        run: |
+          ANDROID_SDK_PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=${ANDROID_SDK_PATH}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_PATH}" >> "$GITHUB_ENV"
+          SDKMANAGER=$(command -v sdkmanager || find "${ANDROID_SDK_PATH}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found in ${ANDROID_SDK_PATH}" >&2
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --sdk_root="${ANDROID_SDK_PATH}" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --sdk_root="${ANDROID_SDK_PATH}" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -51,7 +61,7 @@ jobs:
       - name: Type-check and run unit tests
         run: |
           npm run lint
-          npx --yes tsx --test src/utils/mathEngine.test.ts
+          npx tsx --test src/utils/mathEngine.test.ts src/utils/latexEngine.test.ts
 
       - name: Build offline web bundle
         run: npm run build

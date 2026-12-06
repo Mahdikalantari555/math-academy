@@ -17,6 +17,7 @@ import { MATH_LESSONS } from '../data/mathLessons';
 import { MATH_STAGES } from '../data/mathRoadmap';
 import { MathCourseStats, MathProgressState, TopicTier } from '../types/course';
 import { getStageProgressSummary } from '../utils/mathEngine';
+import { MathText } from './MathText';
 
 interface CourseOverviewProps {
   progress: MathProgressState;
@@ -25,6 +26,7 @@ interface CourseOverviewProps {
   onOpenDiagnostic: () => void;
   onOpenSRS: () => void;
   onOpenLab: () => void;
+  onOpenGlossary: () => void;
 }
 
 type TierFilter = 'all' | TopicTier;
@@ -36,6 +38,7 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
   onOpenDiagnostic,
   onOpenSRS,
   onOpenLab,
+  onOpenGlossary,
 }) => {
   const [imgError, setImgError] = useState(false);
   const [tierFilter, setTierFilter] = useState<TierFilter>('all');
@@ -111,6 +114,15 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
               <span>
                 {progress.diagnosticCompleted ? 'بازبینی آزمون تشخیصی' : 'آزمون تشخیصی و سطح‌یابی'}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenGlossary}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-800 dark:text-sky-300 text-sm font-medium transition-colors cursor-pointer"
+            >
+              <BookMarked className="w-4 h-4 shrink-0" />
+              <span>جدول جامع نمادها و ثابت‌ها</span>
             </button>
           </div>
         </div>
@@ -390,7 +402,7 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
                 {isExpanded && (
                   <div className="border-t border-slate-200 dark:border-slate-800 p-5 sm:p-6 space-y-5 bg-slate-50/40 dark:bg-slate-950/30">
                     <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                      {stage.overview}
+                      <MathText text={stage.overview} />
                     </p>
 
                     {/* Textbooks */}
@@ -433,13 +445,13 @@ export const CourseOverview: React.FC<CourseOverviewProps> = ({
                                 )}
                               </div>
                               <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                                {topic.titleFa}
+                                <MathText text={topic.titleFa} />
                               </h4>
                               <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400" dir="ltr">
                                 {topic.titleEn}
                               </p>
                               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1">
-                                {topic.summary}
+                                <MathText text={topic.summary} />
                               </p>
                             </div>
 

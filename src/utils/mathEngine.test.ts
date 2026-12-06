@@ -218,7 +218,9 @@ test('offline Android APK, Capacitor config, local fonts, and GitHub Actions wor
   assert.ok(fs.existsSync(workflowPath));
   const workflow = fs.readFileSync(workflowPath, 'utf8');
   assert.ok(workflow.includes("java-version: '21'"));
-  assert.ok(workflow.includes('android-actions/setup-android@v3'));
+  assert.equal(workflow.includes('android-actions/setup-android'), false);
+  assert.ok(workflow.includes('platforms;android-35'));
+  assert.ok(workflow.includes('build-tools;35.0.0'));
   assert.ok(workflow.includes('npx cap sync android'));
   assert.ok(workflow.includes('./gradlew assembleDebug --no-daemon'));
   assert.ok(workflow.includes('actions/upload-artifact@v4'));

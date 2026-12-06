@@ -3,6 +3,7 @@ import { BookOpen, CheckCircle2, Clock, PlusCircle, Repeat } from 'lucide-react'
 import { MATH_LESSONS } from '../data/mathLessons';
 import { MathProgressState } from '../types/course';
 import { getDueSRSCards, SRSQuality } from '../utils/mathEngine';
+import { MathText } from './MathText';
 
 interface SRSReviewViewProps {
   progress: MathProgressState;
@@ -127,7 +128,7 @@ export const SRSReviewView: React.FC<SRSReviewViewProps> = ({
                 </div>
 
                 <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-4 text-base font-bold text-slate-900 dark:text-slate-100 leading-relaxed">
-                  {lesson.retrievalPractice.srsPrompt}
+                  <MathText text={lesson.retrievalPractice.srsPrompt} />
                 </div>
 
                 {!revealed ? (
@@ -142,7 +143,7 @@ export const SRSReviewView: React.FC<SRSReviewViewProps> = ({
                   <div className="space-y-4">
                     <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
                       <strong className="text-emerald-800 dark:text-emerald-400">پاسخ کلیدی: </strong>
-                      {lesson.retrievalPractice.srsAnswer}
+                      <MathText text={lesson.retrievalPractice.srsAnswer} />
                     </div>
 
                     <div className="space-y-2">

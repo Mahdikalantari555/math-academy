@@ -1,10 +1,54 @@
-export type AppView = 'overview' | 'lesson' | 'lab' | 'srs' | 'progress';
+export type AppView = 'overview' | 'lesson' | 'glossary' | 'lab' | 'srs' | 'progress';
 
 export type MathLabTab = 'foundations' | 'calculus' | 'linear' | 'probability' | 'dynamics';
 
 export type ThemeMode = 'light' | 'dark';
 
 export type TopicTier = 'ضروری (Core)' | 'پیشرفته (Advanced)' | 'تخصصی (Specialized)';
+
+export type FormulaPartColor = 'sky' | 'emerald' | 'amber' | 'violet' | 'rose' | 'indigo';
+
+export interface FormulaPartSpec {
+  id: string;
+  symbolLatex: string;
+  titleFa: string;
+  roleFa: string;
+  meaningFa: string;
+  physicsNote?: string;
+  exampleLatex?: string;
+  color: FormulaPartColor;
+}
+
+export interface InteractiveFormulaSpec {
+  id: string;
+  titleFa: string;
+  contextFa: string;
+  latexTemplate: string; // Uses \fpart{partId}{...} markers
+  parts: FormulaPartSpec[];
+}
+
+export type GlossaryCategory =
+  | 'greek'
+  | 'constants'
+  | 'sets_logic'
+  | 'algebra_fractions'
+  | 'calculus_vectors'
+  | 'linear_quantum';
+
+export interface GlossaryEntry {
+  id: string;
+  category: GlossaryCategory;
+  symbolLatex: string;
+  nameFa: string;
+  nameEn: string;
+  pronunciationFa: string;
+  pronunciationPhonetic: string;
+  valueOrUnit: string;
+  meaningFa: string;
+  exampleLatex: string;
+  exampleExplainFa: string;
+  beginnerTip: string;
+}
 
 export interface TextbookReference {
   title: string;
@@ -70,6 +114,7 @@ export interface MathLesson {
   durationMinutes: number;
   tier: TopicTier;
   recommendedLab?: MathLabTab;
+  interactiveFormulas?: InteractiveFormulaSpec[];
   // 10-Part Teaching Method
   conceptualFoundation: {
     intuition: string;

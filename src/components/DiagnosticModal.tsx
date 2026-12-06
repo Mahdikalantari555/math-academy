@@ -3,6 +3,7 @@ import { ArrowLeft, CheckCircle2, HelpCircle, X, XCircle } from 'lucide-react';
 import { DIAGNOSTIC_QUESTIONS } from '../data/mathDiagnostic';
 import { MATH_LESSONS } from '../data/mathLessons';
 import { evaluateDiagnostic } from '../utils/mathEngine';
+import { MathText } from './MathText';
 
 interface DiagnosticModalProps {
   isOpen: boolean;
@@ -105,7 +106,7 @@ export const DiagnosticModal: React.FC<DiagnosticModalProps> = ({
                 </div>
 
                 <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
-                  {q.prompt}
+                  <MathText text={q.prompt} />
                 </p>
 
                 <div className="space-y-2">
@@ -133,16 +134,16 @@ export const DiagnosticModal: React.FC<DiagnosticModalProps> = ({
                         onClick={() => handleSelect(q.id, optIdx)}
                         className={`w-full text-right min-h-[44px] px-4 py-2.5 rounded-xl border text-sm transition-colors cursor-pointer ${borderClass}`}
                       >
-                        {opt}
+                        <MathText text={opt} />
                       </button>
                     );
                   })}
                 </div>
 
                 {submitted && (
-                  <p className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 rounded-lg p-3 border border-slate-200 dark:border-slate-800">
+                  <p className="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 rounded-lg p-3 border border-slate-200 dark:border-slate-800 leading-relaxed">
                     <strong className="text-slate-900 dark:text-slate-100">تحلیل استاد:</strong>{' '}
-                    {q.diagnosticNote}
+                    <MathText text={q.diagnosticNote} />
                   </p>
                 )}
               </div>

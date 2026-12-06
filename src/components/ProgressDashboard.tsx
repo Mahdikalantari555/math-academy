@@ -13,6 +13,7 @@ import { MATH_LESSONS } from '../data/mathLessons';
 import { MATH_STAGES } from '../data/mathRoadmap';
 import { MathCourseStats, MathProgressState } from '../types/course';
 import { getStageProgressSummary } from '../utils/mathEngine';
+import { MathText } from './MathText';
 
 interface ProgressDashboardProps {
   progress: MathProgressState;
@@ -163,9 +164,14 @@ export const ProgressDashboard: React.FC<ProgressDashboardProps> = ({
                       {new Date(log.dateIso).toLocaleDateString('fa-IR')} · تسلط: {log.masteryScorePercent}%
                     </span>
                   </div>
-                  <div className="text-xs text-slate-700 dark:text-slate-300">
+                  <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                     <strong>مهارت‌های کسب‌شده: </strong>
-                    {log.acquiredSkills.join(' · ')}
+                    {log.acquiredSkills.map((skill, sIdx) => (
+                      <React.Fragment key={sIdx}>
+                        {sIdx > 0 && ' · '}
+                        <MathText text={skill} />
+                      </React.Fragment>
+                    ))}
                   </div>
                   {nextLesson && (
                     <div className="text-xs text-slate-500 dark:text-slate-400">

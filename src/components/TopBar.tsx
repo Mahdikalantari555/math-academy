@@ -1,5 +1,15 @@
 import React from 'react';
-import { BookOpen, Compass, FlaskConical, Layers, Moon, Repeat, Sun, Trophy } from 'lucide-react';
+import {
+  BookMarked,
+  BookOpen,
+  Compass,
+  FlaskConical,
+  Layers,
+  Moon,
+  Repeat,
+  Sun,
+  Trophy,
+} from 'lucide-react';
 import { AppView, ThemeMode } from '../types/course';
 
 interface TopBarProps {
@@ -12,11 +22,12 @@ interface TopBarProps {
 }
 
 const NAV_ITEMS: { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'overview', label: 'نقشه راه دوره', icon: Compass },
-  { id: 'lesson', label: 'استودیوی درس', icon: BookOpen },
-  { id: 'lab', label: 'آزمایشگاه شبیه‌سازی', icon: FlaskConical },
+  { id: 'overview', label: 'نقشه راه', icon: Compass },
+  { id: 'lesson', label: 'استودیو درس', icon: BookOpen },
+  { id: 'glossary', label: 'نمادها و ثابت‌ها', icon: BookMarked },
+  { id: 'lab', label: 'آزمایشگاه', icon: FlaskConical },
   { id: 'srs', label: 'مرور فاصله‌دار', icon: Repeat },
-  { id: 'progress', label: 'کارنامه و برنامه', icon: Trophy },
+  { id: 'progress', label: 'کارنامه', icon: Trophy },
 ];
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -29,7 +40,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 }) => {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[52px] md:h-16 flex items-center justify-between gap-4 md:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[52px] md:h-16 flex items-center justify-between gap-3 md:gap-5">
         {/* Zone 1: Brand Identity */}
         <button
           type="button"
@@ -39,13 +50,13 @@ export const TopBar: React.FC<TopBarProps> = ({
           <span className="w-9 h-9 rounded-xl bg-slate-900 dark:bg-sky-600 text-white flex items-center justify-center shrink-0">
             <Layers className="w-5 h-5" />
           </span>
-          <span className="font-bold text-base tracking-tight whitespace-nowrap">
+          <span className="font-bold text-sm lg:text-base tracking-tight whitespace-nowrap">
             آکادمی ریاضیات فیزیک
           </span>
         </button>
 
         {/* Zone 2: Desktop Navigation (Single-line, clean spacing) */}
-        <nav aria-label="ناوبری اصلی" className="hidden md:flex items-center gap-1 lg:gap-2">
+        <nav aria-label="ناوبری اصلی" className="hidden md:flex items-center gap-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeView === item.id;
@@ -55,7 +66,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 type="button"
                 onClick={() => onNavigate(item.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-xl text-xs lg:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   active
                     ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300'
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900 hover:text-slate-900 dark:hover:text-slate-100'

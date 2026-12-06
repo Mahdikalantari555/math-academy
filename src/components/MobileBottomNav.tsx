@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Compass, FlaskConical, Repeat, Trophy } from 'lucide-react';
+import { BookMarked, BookOpen, Compass, FlaskConical, Repeat, Trophy } from 'lucide-react';
 import { AppView } from '../types/course';
 
 interface MobileBottomNavProps {
@@ -11,6 +11,7 @@ interface MobileBottomNavProps {
 const MOBILE_TABS: { id: AppView; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'overview', label: 'نقشه راه', icon: Compass },
   { id: 'lesson', label: 'درس', icon: BookOpen },
+  { id: 'glossary', label: 'نمادها', icon: BookMarked },
   { id: 'lab', label: 'آزمایشگاه', icon: FlaskConical },
   { id: 'srs', label: 'مرور', icon: Repeat },
   { id: 'progress', label: 'کارنامه', icon: Trophy },
@@ -26,7 +27,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
       aria-label="منوی پایین موبایل"
       className="fixed bottom-0 inset-x-0 z-40 md:hidden border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md pb-safe"
     >
-      <div className="grid grid-cols-5 h-16 items-center">
+      <div className="grid grid-cols-6 h-16 items-center">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeView === tab.id;

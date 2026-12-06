@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookMarked,
   Bookmark,
   CheckCircle2,
   ChevronDown,
@@ -22,6 +23,8 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
+import { InteractiveFormulaCard } from './InteractiveFormulaCard';
+import { MathText } from './MathText';
 import { MATH_LESSONS } from '../data/mathLessons';
 import { MATH_STAGES } from '../data/mathRoadmap';
 import { MathLabTab, MathLesson, MathProgressState } from '../types/course';
@@ -47,6 +50,7 @@ interface LessonStudioProps {
   onUpdateNote: (lessonId: string, note: string) => void;
   onOpenLab: (tab?: MathLabTab) => void;
   onOpenSRS: () => void;
+  onOpenGlossary?: () => void;
 }
 
 export const LessonStudio: React.FC<LessonStudioProps> = ({
@@ -61,6 +65,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
   onUpdateNote,
   onOpenLab,
   onOpenSRS,
+  onOpenGlossary,
 }) => {
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
@@ -290,7 +295,18 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                 <span className="tabular-nums">{lesson.durationMinutes} دقیقه مطالعه عمیق</span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {onOpenGlossary && (
+                  <button
+                    type="button"
+                    onClick={onOpenGlossary}
+                    className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-xl border border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-800 dark:text-sky-300 text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <BookMarked className="w-3.5 h-3.5" />
+                    <span>جدول نمادها</span>
+                  </button>
+                )}
+
                 {lesson.recommendedLab && (
                   <button
                     type="button"
@@ -341,7 +357,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
               ۱. شهود و بنیان مفهومی (Conceptual Foundation)
             </h2>
             <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-              {lesson.conceptualFoundation.intuition}
+              <MathText text={lesson.conceptualFoundation.intuition} />
             </p>
             <div className="rounded-xl border border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/25 p-4 space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-900 dark:text-amber-300">
@@ -350,7 +366,9 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
               </div>
               <ul className="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-amber-950 dark:text-amber-200/90 leading-relaxed">
                 {lesson.conceptualFoundation.misconceptions.map((item, idx) => (
-                  <li key={idx}>{item}</li>
+                  <li key={idx}>
+                    <MathText text={item} />
+                  </li>
                 ))}
               </ul>
             </div>
@@ -363,11 +381,14 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
             </h2>
             <ul className="list-disc list-inside space-y-1 text-sm text-slate-700 dark:text-slate-300">
               {lesson.prerequisites.requiredConcepts.map((req, idx) => (
-                <li key={idx}>{req}</li>
+                <li key={idx}>
+                  <MathText text={req} />
+                </li>
               ))}
             </ul>
             <p className="text-xs sm:text-sm text-sky-800 dark:text-sky-300 bg-sky-50/80 dark:bg-sky-950/40 rounded-xl p-3.5 border border-sky-200/70 dark:border-sky-900">
-              <strong>چک آمادگی پیش از شروع:</strong> {lesson.prerequisites.readinessCheck}
+              <strong>چک آمادگی پیش از شروع:</strong>{' '}
+              <MathText text={lesson.prerequisites.readinessCheck} />
             </p>
           </section>
 
@@ -377,8 +398,21 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
               ۳. تعریف رسمی و زبان نمادین (Formal Definition)
             </h2>
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-4 text-sm sm:text-base text-slate-900 dark:text-slate-100 leading-relaxed font-medium">
-              {lesson.formalDefinition.statement}
+              <MathText text={lesson.formalDefinition.statement} />
             </div>
+
+            {lesson.interactiveFormulas && lesson.interactiveFormulas.length > 0 && (
+              <div className="space-y-4">
+                {lesson.interactiveFormulas.map((formula) => (
+                  <InteractiveFormulaCard
+                    key={formula.id}
+                    formula={formula}
+                    onOpenGlossary={onOpenGlossary}
+                  />
+                ))}
+              </div>
+            )}
+
             <div className="overflow-x-auto">
               <table className="w-full text-sm border-collapse">
                 <thead>
@@ -390,11 +424,11 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {lesson.formalDefinition.notationTable.map((row, idx) => (
                     <tr key={idx}>
-                      <td className="py-2.5 px-3 font-mono text-xs sm:text-sm text-sky-800 dark:text-sky-300 font-semibold whitespace-nowrap" dir="ltr">
-                        {row.symbol}
+                      <td className="py-2.5 px-3 text-xs sm:text-sm text-sky-800 dark:text-sky-300 font-semibold whitespace-nowrap" dir="ltr">
+                        <MathText text={row.symbol} />
                       </td>
                       <td className="py-2.5 px-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                        {row.meaning}
+                        <MathText text={row.meaning} />
                       </td>
                     </tr>
                   ))}
@@ -409,7 +443,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
               ۴. استخراج ریاضی از اصول اولیه (Derivation)
             </h2>
             <p className="text-sm font-semibold text-sky-800 dark:text-sky-300">
-              {lesson.mathematicalDerivation.title}
+              <MathText text={lesson.mathematicalDerivation.title} />
             </p>
             <ol className="space-y-2.5 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               {lesson.mathematicalDerivation.steps.map((step, idx) => (
@@ -417,7 +451,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                   key={idx}
                   className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-3.5"
                 >
-                  {step}
+                  <MathText text={step} />
                 </li>
               ))}
             </ol>
@@ -431,7 +465,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                   ۵. کارگاه تعاملی اثبات‌نویسی گام‌به‌گام (Proof Workshop)
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  روش اثبات: {lesson.proof.method}
+                  روش اثبات: <MathText text={lesson.proof.method} />
                   {isProofCompleted ? ' · اثبات این قضیه توسط شما تکمیل شده است' : ''}
                 </p>
               </div>
@@ -475,22 +509,22 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
             {/* Theorem Statement & Given/Goal breakdown */}
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-4 space-y-3">
               <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                {lesson.proof.theoremTitle}
+                <MathText text={lesson.proof.theoremTitle} />
               </div>
               <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                {lesson.proof.theoremStatement}
+                <MathText text={lesson.proof.theoremStatement} />
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs">
                 <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5">
                   <span className="font-bold text-sky-700 dark:text-sky-400">نقطه شروع (فرض و مصالح): </span>
                   <span className="text-slate-700 dark:text-slate-300">
-                    {stripLeadingProofNumber(lesson.proof.proofSteps[0])}
+                    <MathText text={stripLeadingProofNumber(lesson.proof.proofSteps[0])} />
                   </span>
                 </div>
                 <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-2.5">
                   <span className="font-bold text-emerald-700 dark:text-emerald-400">هدف نهایی (حکم): </span>
                   <span className="text-slate-700 dark:text-slate-300">
-                    {stripLeadingProofNumber(lesson.proof.proofSteps[totalProofSteps - 1])}
+                    <MathText text={stripLeadingProofNumber(lesson.proof.proofSteps[totalProofSteps - 1])} />
                   </span>
                 </div>
               </div>
@@ -521,7 +555,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                           </span>
                         </div>
                         <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
-                          {stripLeadingProofNumber(line)}
+                          <MathText text={stripLeadingProofNumber(line)} />
                         </p>
                         <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                           <strong>چرا این گام مجاز است؟</strong> {role.guidanceNote}
@@ -631,7 +665,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                           >
                             <span className="leading-relaxed">
                               <strong className="font-mono ml-1.5">{posIdx + 1}.</strong>
-                              {stripLeadingProofNumber(lesson.proof.proofSteps[origIdx])}
+                              <MathText text={stripLeadingProofNumber(lesson.proof.proofSteps[origIdx])} />
                             </span>
                             <span className="text-[11px] text-slate-500 shrink-0">حذف</span>
                           </button>
@@ -657,7 +691,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                             onClick={() => handlePickProofPiece(origIdx)}
                             className="w-full text-right min-h-[44px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-sky-500 hover:bg-sky-50/40 dark:hover:bg-sky-950/30 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed transition-colors cursor-pointer"
                           >
-                            {stripLeadingProofNumber(lesson.proof.proofSteps[origIdx])}
+                            <MathText text={stripLeadingProofNumber(lesson.proof.proofSteps[origIdx])} />
                           </button>
                         ))}
                     </div>
@@ -716,20 +750,22 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                   key={idx}
                   className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 p-4 space-y-3"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-bold text-sky-700 dark:text-sky-400">
                       مثال {idx + 1} · سطح: {ex.level}
                     </span>
-                    <span className="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400" dir="ltr">
-                      Ans: {ex.finalAnswer}
+                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400" dir="ltr">
+                      Ans: <MathText text={ex.finalAnswer} />
                     </span>
                   </div>
                   <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
-                    {ex.problem}
+                    <MathText text={ex.problem} />
                   </p>
                   <ol className="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-decimal list-inside">
                     {ex.solutionSteps.map((s, sIdx) => (
-                      <li key={sIdx}>{s}</li>
+                      <li key={sIdx}>
+                        <MathText text={s} />
+                      </li>
                     ))}
                   </ol>
                 </div>
@@ -744,12 +780,14 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
             </h2>
             <ul className="list-disc list-inside space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
               {lesson.problemSolving.strategies.map((st, idx) => (
-                <li key={idx}>{st}</li>
+                <li key={idx}>
+                  <MathText text={st} />
+                </li>
               ))}
             </ul>
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 p-4 space-y-3">
               <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                پرسش چالشی: {lesson.problemSolving.challengeProblem}
+                پرسش چالشی: <MathText text={lesson.problemSolving.challengeProblem} />
               </div>
               <button
                 type="button"
@@ -761,7 +799,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
               </button>
               {showChallengeApproach && (
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed pt-1">
-                  {lesson.problemSolving.challengeApproach}
+                  <MathText text={lesson.problemSolving.challengeApproach} />
                 </p>
               )}
             </div>
@@ -782,10 +820,10 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                   className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 p-4 space-y-1"
                 >
                   <div className="text-xs font-bold text-sky-700 dark:text-sky-400">
-                    {conn.targetBranch}
+                    <MathText text={conn.targetBranch} />
                   </div>
                   <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {conn.explanation}
+                    <MathText text={conn.explanation} />
                   </p>
                 </div>
               ))}
@@ -832,7 +870,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                     </div>
 
                     <p className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
-                      {ex.prompt}
+                      <MathText text={ex.prompt} />
                     </p>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -856,15 +894,15 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                     </div>
 
                     {hintOpen && (
-                      <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-3 text-xs text-amber-950 dark:text-amber-200">
-                        <strong>راهنما:</strong> {ex.hint}
+                      <div className="rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 p-3 text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
+                        <strong>راهنما:</strong> <MathText text={ex.hint} />
                       </div>
                     )}
 
                     {solOpen && (
                       <div className="rounded-lg bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900 p-3 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
                         <strong className="text-emerald-700 dark:text-emerald-400">پاسخ تشریحی:</strong>{' '}
-                        {ex.solution}
+                        <MathText text={ex.solution} />
                       </div>
                     )}
                   </div>
@@ -888,13 +926,15 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
               </div>
               <ul className="list-disc list-inside space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
                 {lesson.retrievalPractice.prompts.map((p, idx) => (
-                  <li key={idx}>{p}</li>
+                  <li key={idx}>
+                    <MathText text={p} />
+                  </li>
                 ))}
               </ul>
 
               <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="text-xs font-semibold text-sky-800 dark:text-sky-300">
-                  کارت مرور فاصله‌دار (SRS): {lesson.retrievalPractice.srsPrompt}
+                  کارت مرور فاصله‌دار (SRS): <MathText text={lesson.retrievalPractice.srsPrompt} />
                 </div>
                 <button
                   type="button"
@@ -904,8 +944,8 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                   {showSrsAnswer ? 'پنهان کردن پاسخ کارت SRS' : 'بررسی پاسخ کارت SRS'}
                 </button>
                 {showSrsAnswer && (
-                  <p className="text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-                    {lesson.retrievalPractice.srsAnswer}
+                  <p className="text-xs text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800 leading-relaxed">
+                    <MathText text={lesson.retrievalPractice.srsAnswer} />
                   </p>
                 )}
               </div>
@@ -932,10 +972,10 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                     className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-slate-50/40 dark:bg-slate-950/30"
                   >
                     <div className="text-xs text-slate-500 dark:text-slate-400">
-                      سوال {qIdx + 1} · مفهوم: {q.conceptTag}
+                      سوال {qIdx + 1} · مفهوم: <MathText text={q.conceptTag} />
                     </div>
                     <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                      {q.prompt}
+                      <MathText text={q.prompt} />
                     </p>
                     <div className="space-y-2">
                       {q.options.map((opt, optIdx) => {
@@ -962,7 +1002,7 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                             onClick={() => onSelectQuizOption(q.id, optIdx)}
                             className={`w-full text-right min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm transition-colors cursor-pointer ${cls}`}
                           >
-                            {opt}
+                            <MathText text={opt} />
                           </button>
                         );
                       })}
@@ -970,13 +1010,14 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
 
                     {isQuizEvaluated && typeof chosen === 'number' && (
                       <p
-                        className={`text-xs p-3 rounded-lg border ${
+                        className={`text-xs p-3 rounded-lg border leading-relaxed ${
                           isRight
                             ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200'
                             : 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900 text-amber-900 dark:text-amber-200'
                         }`}
                       >
-                        <strong>{isRight ? 'صحیح:' : 'توضیح استاد:'}</strong> {q.explanation}
+                        <strong>{isRight ? 'صحیح:' : 'توضیح استاد:'}</strong>{' '}
+                        <MathText text={q.explanation} />
                       </p>
                     )}
                   </div>
@@ -1032,8 +1073,14 @@ export const LessonStudio: React.FC<LessonStudioProps> = ({
                   )}
 
                   {masteryEval.passed && (
-                    <div className="text-xs text-emerald-900 dark:text-emerald-200">
-                      <strong>مهارت‌های ثبت‌شده در کارنامه:</strong> {lesson.acquiredSkills.join(' · ')}
+                    <div className="text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
+                      <strong>مهارت‌های ثبت‌شده در کارنامه:</strong>{' '}
+                      {lesson.acquiredSkills.map((skill, sIdx) => (
+                        <React.Fragment key={sIdx}>
+                          {sIdx > 0 && ' · '}
+                          <MathText text={skill} />
+                        </React.Fragment>
+                      ))}
                     </div>
                   )}
                 </div>

@@ -17,9 +17,9 @@ export const MATH_STAGES: MathStage[] = [
     ],
     topics: [
       { id: 't-1-1', titleFa: 'حساب و اصول عملیات عددی', titleEn: 'Arithmetic', tier: 'ضروری (Core)', summary: 'شمارش، جمع، تفریق، ضرب، تقسیم، ترتیب عملیات و خواص شرکت‌پذیری و پخش‌پذیری.', lessonId: 'lesson-1-1' },
-      { id: 't-1-2', titleFa: 'دستگاه‌های عددی', titleEn: 'Number Systems', tier: 'ضروری (Core)', summary: 'اعداد طبیعی ℕ، صحیح ℤ، گویا ℚ، گنگ ℝ\\ℚ و خط اعداد حقیقی.', lessonId: 'lesson-1-1' },
-      { id: 't-1-3', titleFa: 'کسرها، نسبت‌ها و درصدها', titleEn: 'Fractions, Ratios and Percentages', tier: 'ضروری (Core)', summary: 'معنای پارت-کل کسر، هم‌ارزی کسری، تناسب و نرخ تغییرات درصدی.', lessonId: 'lesson-1-2' },
-      { id: 't-1-4', titleFa: 'توان‌ها، ریشه‌ها و رادیکال‌ها', titleEn: 'Powers, Roots and Radicals', tier: 'ضروری (Core)', summary: 'قوانین توان صحیح و کسری و استخراج ریشه‌های nام.', lessonId: 'lesson-1-3' },
+      { id: 't-1-2', titleFa: 'دستگاه‌های عددی', titleEn: 'Number Systems', tier: 'ضروری (Core)', summary: 'اعداد طبیعی $\\mathbb{N}$، صحیح $\\mathbb{Z}$، گویا $\\mathbb{Q}$، گنگ $\\mathbb{R}\\setminus\\mathbb{Q}$ و خط اعداد حقیقی.', lessonId: 'lesson-1-1' },
+      { id: 't-1-3', titleFa: 'کسرها، نسبت‌ها و درصدها', titleEn: 'Fractions, Ratios and Percentages', tier: 'ضروری (Core)', summary: 'معنای پارت-کل کسر ($\\frac{a}{b}$)، هم‌ارزی کسری، تناسب و نرخ تغییرات درصدی.', lessonId: 'lesson-1-2' },
+      { id: 't-1-4', titleFa: 'توان‌ها، ریشه‌ها و رادیکال‌ها', titleEn: 'Powers, Roots and Radicals', tier: 'ضروری (Core)', summary: 'قوانین توان صحیح و کسری ($a^{m/n}$) و استخراج ریشه‌های $n$-اُم.', lessonId: 'lesson-1-3' },
       { id: 't-1-5', titleFa: 'جبر مقدماتی', titleEn: 'Elementary Algebra', tier: 'ضروری (Core)', summary: 'گذر از عدد مشخص به متغیر و تعمیم روابط عددی.', lessonId: 'lesson-1-4' },
       { id: 't-1-6', titleFa: 'عبارات جبری', titleEn: 'Algebraic Expressions', tier: 'ضروری (Core)', summary: 'ساده‌سازی، جملات متشابه و بازنویسی ساختاری عبارات.', lessonId: 'lesson-1-4' },
       { id: 't-1-7', titleFa: 'معادلات و نامعادلات', titleEn: 'Equations and Inequalities', tier: 'ضروری (Core)', summary: 'مدل ترازو، عملیات هم‌ارز روی معادلات خطی و درجه دو و حفظ جهت نامعادله.', lessonId: 'lesson-1-4' },
@@ -31,7 +31,7 @@ export const MATH_STAGES: MathStage[] = [
       { id: 't-1-13', titleFa: 'هندسه مختصاتی', titleEn: 'Coordinate Geometry', tier: 'ضروری (Core)', summary: 'دستگاه دکارتی، شیب خط، فاصله اقلیدسی و معادله دایره.' },
       { id: 't-1-14', titleFa: 'هندسه مسطحه و اقلیدسی', titleEn: 'Plane & Euclidean Geometry', tier: 'ضروری (Core)', summary: 'اصول موضوعه اقلیدس، تشابه مثلث‌ها، قضیه فیثاغورس و اثبات‌های هندسی.', lessonId: 'lesson-1-6' },
       { id: 't-1-15', titleFa: 'مثلثات پایه', titleEn: 'Trigonometry', tier: 'ضروری (Core)', summary: 'نسبت‌های مثلثاتی در مثلث قائم‌الزاویه و دایره واحد.' },
-      { id: 't-1-16', titleFa: 'نمادگذاری و زبان ریاضی', titleEn: 'Mathematical Notation and Language', tier: 'ضروری (Core)', summary: 'سورهای عمومی (∀) و وجودی (∃)، نماد جمع (∑) و ضرب (∏).' },
+      { id: 't-1-16', titleFa: 'نمادگذاری و زبان ریاضی', titleEn: 'Mathematical Notation and Language', tier: 'ضروری (Core)', summary: 'سورهای عمومی ($\\forall$) و وجودی ($\\exists$)، نماد جمع ($\\sum$) و ضرب ($\\prod$).' },
       { id: 't-1-17', titleFa: 'منطق، مجموعه‌ها و مبانی اثبات', titleEn: 'Logic, Sets and Proof Fundamentals', tier: 'ضروری (Core)', summary: 'گزاره‌ها، عملگرهای منطقی، اثبات مستقیم، برهان خلف و عکس نقیض.', lessonId: 'lesson-1-7' },
     ],
   },
@@ -103,7 +103,7 @@ export const MATH_STAGES: MathStage[] = [
     topics: [
       { id: 't-4-1', titleFa: 'بردارها، فضاهای برداری و دستگاه‌های خطی', titleEn: 'Vectors, Vector Spaces & Linear Systems', tier: 'ضروری (Core)', summary: 'ترکیب خطی، حذفی گاوس و ماتریس‌های عملیات سطری.', lessonId: 'lesson-4-1' },
       { id: 't-4-2', titleFa: 'ماتریس‌ها، تبدیلات خطی و زیرفضاها', titleEn: 'Matrices, Linear Transformations & Subspaces', tier: 'ضروری (Core)', summary: 'چهار زیرفضای بنیادی: فضای ستونی، سطری، پوچ و پوچ چپ.' },
-      { id: 't-4-3', titleFa: 'پایه، بُعد و قضیه رتبه-پوچی', titleEn: 'Basis, Dimension, Rank & Nullity', tier: 'ضروری (Core)', summary: 'استقلال خطی و ارتباط dim(C(A)) + dim(N(A)) = n.' },
+      { id: 't-4-3', titleFa: 'پایه، بُعد و قضیه رتبه-پوچی', titleEn: 'Basis, Dimension, Rank & Nullity', tier: 'ضروری (Core)', summary: 'استقلال خطی و ارتباط $\\dim C(A) + \\dim N(A) = n$.' },
       { id: 't-4-4', titleFa: 'دترمینان، مقادیر ویژه و بردارهای ویژه', titleEn: 'Determinants, Eigenvalues & Eigenvectors', tier: 'ضروری (Core)', summary: 'ضریب مقیاس حجم، معادله مشخصه و جهت‌های ناوردا تحت تبدیل خطی.', lessonId: 'lesson-4-2' },
       { id: 't-4-5', titleFa: 'قطری‌سازی، تعامد و فرآیند گرام-اشمیت', titleEn: 'Diagonalization, Orthogonality & Gram-Schmidt', tier: 'ضروری (Core)', summary: 'پایه متعامدیکه، تجزیه QR و تصویر عمودی.' },
       { id: 't-4-6', titleFa: 'کمترین مربعات، تجزیه مقادیر تکین (SVD) و قضیه طیفی', titleEn: 'Least Squares, SVD & Spectral Theorem', tier: 'پیشرفته (Advanced)', summary: 'بهترین تقریب برای دستگاه‌های ناسازگار، ماتریس‌های متقارن و معین مثبت و جبر خطی عددی.' },
@@ -118,7 +118,7 @@ export const MATH_STAGES: MathStage[] = [
     timelineWeeks: 'هفته ۵۹ تا ۷۸ (۵ ماه)',
     dailyPaceMinutes: 45,
     prerequisiteStageIds: ['stage-1', 'stage-3'],
-    overview: 'پایه‌گذاری سخت‌گیرانه حد، همگرایی یکنواخت سری‌های فوریه و توابع موج در فضاهای متریک و نُرم‌دار (L²)، و انتگرال لبگ برای مکانیک کوانتومی و ترمودینامیک آماری.',
+    overview: 'پایه‌گذاری سخت‌گیرانه حد، همگرایی یکنواخت سری‌های فوریه و توابع موج در فضاهای متریک و نُرم‌دار ($L^2$)، و انتگرال لبگ برای مکانیک کوانتومی و ترمودینامیک آماری.',
     resources: [
       { title: 'Understanding Analysis', author: 'Stephen Abbott', chapters: 'فصل‌های ۱ تا ۸ (ورود شهودی به اثبات‌های آنالیز)', role: 'منبع اصلی' },
       { title: 'Principles of Mathematical Analysis', author: 'Walter Rudin', chapters: 'فصل‌های ۱ تا ۱۱ (استاندارد پژوهشی)', role: 'منبع اصلی' },
@@ -171,7 +171,7 @@ export const MATH_STAGES: MathStage[] = [
     ],
     topics: [
       { id: 't-7-1', titleFa: 'معادلات دیفرانسیل معمولی مرتبه اول و بالاتر', titleEn: 'First & Higher-Order ODEs', tier: 'ضروری (Core)', summary: 'معادلات تفکیک‌پذیر، خطی، قضیه وجود و یکتایی پیکارد-لیندلوف و رونسکین.', lessonId: 'lesson-7-1' },
-      { id: 't-7-2', titleFa: 'دستگاه‌های معادلات دیفرانسیل، تبدیل لاپلاس و روش‌های فوریه', titleEn: 'Systems of ODEs, Laplace Transforms & Fourier Methods', tier: 'پیشرفته (Advanced)', summary: 'نمایی ماتریس e^{At}، صفحه فاز، مسائل مقدار مرزی و سری فوریه.' },
+      { id: 't-7-2', titleFa: 'دستگاه‌های معادلات دیفرانسیل، تبدیل لاپلاس و روش‌های فوریه', titleEn: 'Systems of ODEs, Laplace Transforms & Fourier Methods', tier: 'پیشرفته (Advanced)', summary: 'نمایی ماتریس $e^{At}$، صفحه فاز، مسائل مقدار مرزی و سری فوریه.' },
       { id: 't-7-3', titleFa: 'معادلات با مشتقات جزئی: گرما، موج و لاپلاس', titleEn: 'PDEs: Heat, Wave & Laplace Equations', tier: 'پیشرفته (Advanced)', summary: 'جداسازی متغیرها، اصل ماکزیمم و توابع گرین.' },
       { id: 't-7-4', titleFa: 'نظریه پایداری، سیستم‌های غیرخطی، آشوب و دوشاخگی', titleEn: 'Stability, Nonlinear Systems, Chaos & Bifurcation Theory', tier: 'تخصصی (Specialized)', summary: 'توابع لیاپونوف، جاذب‌های عجیب، نمای لیاپونوف و دوشاخگی‌ها.' },
     ],

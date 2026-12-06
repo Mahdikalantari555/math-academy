@@ -49,3 +49,190 @@
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+
+/* KaTeX RTL/LTR isolation and stacked fraction spacing */
+.math-inline {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  vertical-align: middle;
+  margin-inline: 0.14em;
+  line-height: 1.35;
+}
+
+.math-inline .katex {
+  font-size: 1.04em;
+}
+
+.math-block {
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+  max-width: 100%;
+}
+
+.math-block .katex-display {
+  margin: 0.25rem 0;
+  padding-inline: 0.5rem;
+}
+
+.math-interactive .katex-display {
+  margin: 0.5rem 0;
+}
+
+.fma-interactive-root {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Prevent KaTeX .vlist/.pstrut layout spans from intercepting clicks on fraction numerators/denominators */
+.math-interactive .katex {
+  pointer-events: none;
+}
+
+.math-interactive [data-fma-part],
+.math-interactive [data-fma-part] * {
+  pointer-events: auto;
+}
+
+.math-interactive [data-fma-part] {
+  position: relative;
+  z-index: 2;
+  scroll-margin-top: 6rem;
+}
+
+.math-interactive [data-fma-part]:hover,
+.math-interactive .fma-token.fma-active {
+  z-index: 5;
+}
+
+/* Interactive clickable tokens inside KaTeX formulas */
+.fma-token {
+  cursor: pointer;
+  border-radius: 0.38rem;
+  padding: 0.06rem 0.22rem;
+  margin-inline: 0.04rem;
+  transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease;
+  border-bottom: 1.5px dashed transparent;
+}
+
+.fma-interactive-root .fma-token:hover {
+  border-bottom-color: currentColor;
+}
+
+.fma-dimmed .fma-token:not(.fma-active) {
+  opacity: 0.52;
+}
+
+.fma-dimmed .fma-token.fma-active {
+  opacity: 1;
+}
+
+.fma-sky {
+  border-bottom-color: rgba(14, 165, 233, 0.45);
+}
+.fma-sky:hover,
+.fma-sky.fma-hovered,
+.fma-sky.fma-active {
+  background-color: rgba(14, 165, 233, 0.16);
+  box-shadow: 0 0 0 1.5px rgba(14, 165, 233, 0.72);
+  color: #0369a1;
+}
+.dark .fma-sky:hover,
+.dark .fma-sky.fma-hovered,
+.dark .fma-sky.fma-active {
+  background-color: rgba(56, 189, 248, 0.2);
+  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.8);
+  color: #7dd3fc;
+}
+
+.fma-emerald {
+  border-bottom-color: rgba(16, 185, 129, 0.45);
+}
+.fma-emerald:hover,
+.fma-emerald.fma-hovered,
+.fma-emerald.fma-active {
+  background-color: rgba(16, 185, 129, 0.16);
+  box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.72);
+  color: #047857;
+}
+.dark .fma-emerald:hover,
+.dark .fma-emerald.fma-hovered,
+.dark .fma-emerald.fma-active {
+  background-color: rgba(52, 211, 153, 0.2);
+  box-shadow: 0 0 0 1.5px rgba(52, 211, 153, 0.8);
+  color: #6ee7b7;
+}
+
+.fma-amber {
+  border-bottom-color: rgba(245, 158, 11, 0.45);
+}
+.fma-amber:hover,
+.fma-amber.fma-hovered,
+.fma-amber.fma-active {
+  background-color: rgba(245, 158, 11, 0.18);
+  box-shadow: 0 0 0 1.5px rgba(245, 158, 11, 0.78);
+  color: #b45309;
+}
+.dark .fma-amber:hover,
+.dark .fma-amber.fma-hovered,
+.dark .fma-amber.fma-active {
+  background-color: rgba(251, 191, 36, 0.22);
+  box-shadow: 0 0 0 1.5px rgba(251, 191, 36, 0.85);
+  color: #fde68a;
+}
+
+.fma-violet {
+  border-bottom-color: rgba(139, 92, 246, 0.45);
+}
+.fma-violet:hover,
+.fma-violet.fma-hovered,
+.fma-violet.fma-active {
+  background-color: rgba(139, 92, 246, 0.16);
+  box-shadow: 0 0 0 1.5px rgba(139, 92, 246, 0.72);
+  color: #6d28d9;
+}
+.dark .fma-violet:hover,
+.dark .fma-violet.fma-hovered,
+.dark .fma-violet.fma-active {
+  background-color: rgba(167, 139, 250, 0.22);
+  box-shadow: 0 0 0 1.5px rgba(167, 139, 250, 0.8);
+  color: #ddd6fe;
+}
+
+.fma-rose {
+  border-bottom-color: rgba(244, 63, 94, 0.45);
+}
+.fma-rose:hover,
+.fma-rose.fma-hovered,
+.fma-rose.fma-active {
+  background-color: rgba(244, 63, 94, 0.16);
+  box-shadow: 0 0 0 1.5px rgba(244, 63, 94, 0.72);
+  color: #be123c;
+}
+.dark .fma-rose:hover,
+.dark .fma-rose.fma-hovered,
+.dark .fma-rose.fma-active {
+  background-color: rgba(251, 113, 133, 0.2);
+  box-shadow: 0 0 0 1.5px rgba(251, 113, 133, 0.82);
+  color: #fda4af;
+}
+
+.fma-indigo {
+  border-bottom-color: rgba(99, 102, 241, 0.45);
+}
+.fma-indigo:hover,
+.fma-indigo.fma-hovered,
+.fma-indigo.fma-active {
+  background-color: rgba(99, 102, 241, 0.16);
+  box-shadow: 0 0 0 1.5px rgba(99, 102, 241, 0.72);
+  color: #4338ca;
+}
+.dark .fma-indigo:hover,
+.dark .fma-indigo.fma-hovered,
+.dark .fma-indigo.fma-active {
+  background-color: rgba(129, 140, 248, 0.22);
+  box-shadow: 0 0 0 1.5px rgba(129, 140, 248, 0.8);
+  color: #c7d2fe;
+}
